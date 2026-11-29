@@ -155,23 +155,10 @@ Scoring method 5.4. Includes the intermediate steps 5.2 and 5.3. The new measure
 
 Independent checkers in the **United States, Europe, Canada and Asia-Pacific** query every listed endpoint. An aggregator merges the regional results, decides each status and publishes them through the API and the dashboards.
 
-```mermaid
-flowchart LR
-    L[("Endpoint lists<br/>public JSON")] --> R
-    subgraph R["Regional checkers"]
-        US["United States"]
-        EU["Europe"]
-        CA["Canada"]
-        AS["Asia-Pacific"]
-    end
-    R <-->|real protocol requests| E["Public endpoints"]
-    R --> A["Aggregator<br/>majority status and score"]
-    A --> API["Public API v1"]
-    A --> D["Dashboards"]
-    A --> M["Badges and<br/>Prometheus metrics"]
-    classDef core stroke:#FFA500,stroke-width:3px
-    class A core
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
+  <img src="assets/how-it-works-light.png" alt="Endpoint lists feed the regional checkers in the United States, Europe, Canada and Asia-Pacific, which query the public endpoints. An aggregator sets the majority status and the score and publishes them to the API, the dashboards, badges and Prometheus." width="100%">
+</picture>
 
 | Checker | Request | Regions | Frequency |
 |---|---|---|---|
