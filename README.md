@@ -7,7 +7,7 @@
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
 
-**[Live dashboards](#-coverage)** &nbsp;·&nbsp; **[Developers page](https://cumulo.pro/services/cosmos/endpoints-api)** &nbsp;·&nbsp; **[OpenAPI](https://endpoints-api.cumulo.com.es/v1/openapi.json)** &nbsp;·&nbsp; **[Scoring method](https://endpoints-api.cumulo.com.es/v1/scoring)** &nbsp;·&nbsp; **[Revision history](#-revision-history)**
+**[Live dashboards](https://cumulo.pro/services/check_d/)** &nbsp;·&nbsp; **[OpenAPI](https://endpoints-api.cumulo.com.es/v1/openapi.json)** &nbsp;·&nbsp; **[Scoring method](https://endpoints-api.cumulo.com.es/v1/scoring)** &nbsp;·&nbsp; **[Revision history](#-revision-history)**
 
 </div>
 
@@ -365,6 +365,8 @@ Full results of each checker:
 
 ## 📍 Coverage
 
+Every dashboard and developers page is also gathered in the [check_d portal](https://cumulo.pro/services/check_d/).
+
 | Chain | v1 chain id | RPC | REST API | EVM JSON-RPC |
 |---|---|---|---|---|
 | Cosmos Hub mainnet | `cosmos-mainnet` | [RPC Scan](https://cumulo.pro/services/cosmos/rpcscan), [Status](https://cumulo.pro/services/cosmos/endpoints-status) | [API Scan](https://cumulo.pro/services/cosmos/apiscan) | |
@@ -373,7 +375,7 @@ Full results of each checker:
 | Celestia testnet (Mocha) | `celestia-testnet` | [RPC Scan](https://cumulo.pro/services/celestia_mocha/rpcscan), [Status](https://cumulo.pro/services/celestia_mocha/endpoints-status) | [API Scan](https://cumulo.pro/services/celestia_mocha/apiscan) | |
 | XRPL EVM mainnet | `xrplevm-mainnet` | [RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpcscan), [Status](https://cumulo.pro/services/xrplevm_mainnet/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm_mainnet/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpc_scan_evm), API v1 |
 | XRPL EVM testnet | `xrplevm-testnet` | [RPC Scan](https://cumulo.pro/services/xrplevm/rpcscan), [Status](https://cumulo.pro/services/xrplevm/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm/rpc_scan_evm), API v1 |
-| Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | Basic check |
+| Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | [Basic check](https://cumulo.pro/services/dymension/rpc_scan_evm) |
 | Gnoland mainnet | `gnoland-mainnet` | [RPC Scan](https://cumulo.pro/services/gnoland/rpcscan), [Status](https://cumulo.pro/services/gnoland/endpoints-status) | | |
 | Gnoland testnet | `gnoland-testnet` | [RPC Scan](https://cumulo.pro/services/gnoland_testnet/rpcscan), [Status](https://cumulo.pro/services/gnoland_testnet/endpoints-status) | | |
 | Monad mainnet and testnet | | | | Basic check |
