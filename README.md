@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="check_d: decentralized endpoint monitoring by Cumulo" width="100%">
 
-![Version](https://img.shields.io/badge/version-5.4-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-5.5-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
@@ -21,7 +21,8 @@ What changes in each version of check_d, newest first. Each release adds a new e
 
 | Version | Date | In short |
 |---|---|---|
-| **5.4** (current) | November 2026 | Score, new RPC measurements and public API v1 |
+| **5.5** (current) | 30 November 2026 | EVM JSON-RPC in the API v1 |
+| **5.4** | November 2026 | Score, new RPC measurements and public API v1 |
 | **5.1** | 29 September 2026 | Asia-Pacific region |
 | **5.0** | 4 September 2026 | CORS, TLS, timestamps and Smart Endpoint Selector |
 | **4.1** | 3 August 2026 | Clearer errors and cleaner history |
@@ -29,6 +30,23 @@ What changes in each version of check_d, newest first. Each release adds a new e
 | **1 to 3** | 2024 and 2025 | First checkers |
 
 <details open>
+<summary><b>Version 5.5 (30 November 2026)</b></summary>
+
+EVM JSON-RPC endpoints of XRPL EVM join the API v1, with their own score (`evm-1.0`). The RPC scoring method stays at 5.4.
+
+**➕ Added**
+- EVM JSON-RPC interface in the API v1 for XRPL EVM mainnet and testnet, checked from four regions every 5 minutes.
+- Block lag, history served, `eth_getLogs`, WebSocket, CORS preflight, chain id and block hash integrity for these endpoints.
+- Score from 0 to 100 with a fifth profile for relayers.
+- Endpoint selection, history, status check, badges and Prometheus metrics for EVM endpoints.
+
+**🔼 Improved**
+- EVM RPC Scan rebuilt on the API in the style of RPC Scan, with score and best pick per profile.
+- Developers page with an EVM JSON-RPC section.
+
+</details>
+
+<details>
 <summary><b>Version 5.4 (November 2026)</b></summary>
 
 Scoring method 5.4. Includes the intermediate steps 5.2 and 5.3. The new measurements and the score apply to RPC endpoints.
@@ -164,7 +182,8 @@ Independent checkers in the **United States, Europe, Canada and Asia-Pacific** q
 |---|---|---|---|
 | RPC (CometBFT) | `GET /status`, plus the deeper checks below | US, EU, CA, AS | 5 minutes |
 | REST API (Cosmos SDK) | `GET /cosmos/auth/v1beta1/bech32` | US, EU, CA, AS | 5 minutes |
-| EVM JSON-RPC | `eth_blockNumber` | US, EU, CA | 1 hour |
+| EVM JSON-RPC in API v1 (XRPL EVM) | `eth_chainId` and `eth_blockNumber`, plus the deeper checks below | US, EU, CA, AS | 5 minutes |
+| EVM JSON-RPC, basic check | `eth_blockNumber` | US, EU, CA | 1 hour |
 
 ### Status
 
@@ -174,11 +193,13 @@ Independent checkers in the **United States, Europe, Canada and Asia-Pacific** q
 | Not Synced | Answers, but is catching up or its latest block is older |
 | Error | No valid answer |
 
-An RPC endpoint takes the status reported by the majority of regions. REST API and EVM endpoints are reported as working or not.
+EVM endpoints in the API v1 use the same three states: Error also covers a wrong chain id, and Not Synced also covers more than 50 blocks behind.
+
+RPC endpoints and EVM endpoints in the API v1 take the status reported by the majority of regions. REST API and basic EVM checks report working or not.
 
 ### Latency
 
-Latency is measured from request to valid response, and failed requests record none. For RPC and REST API endpoints, the global figure averages three zones (North America, Europe and Asia), so the two North American regions count once, and a smoothed value reduces the effect of single spikes.
+Latency is measured from request to valid response, and failed requests record none. For RPC, REST API and API v1 EVM endpoints, the global figure averages three zones (North America, Europe and Asia), so the two North American regions count once, and a smoothed value reduces the effect of single spikes.
 
 ---
 
@@ -199,22 +220,37 @@ Latency is measured from request to valid response, and failed requests record n
 - A check that does not apply to a chain, or cannot be measured, is left out and never guessed.
 - Results that cannot be refreshed expire.
 - Rate limit headers are shown when a server sends them.
-- Archive endpoints are the ones their operator declares as such.
+- Archive RPC endpoints are the ones their operator declares as such.
+
+### EVM JSON-RPC endpoints (XRPL EVM)
+
+| Measurement | What it tells | Frequency |
+|---|---|---|
+| Status and latency | Whether it answers with the right chain id, and how fast from each region | 5 minutes |
+| Block lag | Blocks behind the highest head seen on the chain | 5 minutes |
+| History | Blocks served, old state (a balance at block 2) and block 1 | 5 minutes |
+| Logs | `eth_getLogs` over a small recent range | 5 minutes |
+| WebSocket | Connection, block headers through `eth_subscribe` `newHeads`, delay and missed blocks | 5 minutes |
+| Browser access | CORS, including the `OPTIONS` preflight | 5 minutes |
+| TLS | Certificate validity and expiry | 1 hour |
+| Integrity | Chain id, and block hash against the majority at a common height | 5 minutes |
+
+The WebSocket address comes from the endpoint list and is published as `ws_url` only when it delivers block headers.
 
 ---
 
 ## 🏅 Score
 
-Each RPC endpoint gets a score from 0 to 100.
+Each RPC endpoint, and each EVM endpoint in the API v1, gets a score from 0 to 100. Both share the six perspectives and the levels; the EVM score is versioned apart (`evm-1.0`).
 
-| Perspective | Question | Balanced | Wallet | Indexer | Backend |
-|---|---|---|---|---|---|
-| Availability | Is it there, steadily? | 25 | 25 | 20 | 35 |
-| Freshness | Does it have the latest data? | 20 | 25 | 15 | 25 |
-| Speed | Does it answer fast from where I am? | 20 | 25 | 10 | 10 |
-| Depth | How much history and which searches? | 15 | 5 | 35 | 10 |
-| Capabilities | Which interfaces can I use? | 10 | 15 | 15 | 10 |
-| Operation | Is it well maintained? | 10 | 5 | 5 | 10 |
+| Perspective | Question | Balanced | Wallet | Indexer | Backend | Relayer (EVM) |
+|---|---|---|---|---|---|---|
+| Availability | Is it there, steadily? | 25 | 25 | 20 | 35 | 35 |
+| Freshness | Does it have the latest data? | 20 | 25 | 15 | 25 | 30 |
+| Speed | Does it answer fast from where I am? | 20 | 25 | 10 | 10 | 5 |
+| Depth | How much history and which searches? | 15 | 5 | 35 | 10 | 5 |
+| Capabilities | Which interfaces can I use? | 10 | 15 | 15 | 10 | 20 |
+| Operation | Is it well maintained? | 10 | 5 | 5 | 10 | 5 |
 
 | Level | Rule |
 |---|---|
@@ -226,7 +262,7 @@ Each RPC endpoint gets a score from 0 to 100.
 
 - **Availability** covers the last 30 days. Chain halts are not counted against it.
 - **Integrity** adds no points: a different block hash or chain id disqualifies the endpoint.
-- **Profiles:** Wallet requires CORS and a valid certificate. Indexer requires transaction search and enough history.
+- **Profiles:** Wallet requires CORS and a valid certificate. Indexer requires transaction search (`eth_getLogs` on EVM) and enough history. Relayer requires `eth_getLogs`.
 - **Coverage:** each score shows how much of it was measured.
 
 The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/v1/scoring), generated by the same code that computes the scores. The weights are an editorial choice by Cumulo, not an industry standard.
@@ -243,7 +279,7 @@ The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/
 
 ## 🔌 Public API v1
 
-Base URL: `https://endpoints-api.cumulo.com.es/v1`. The v1 API covers RPC endpoints.
+Base URL: `https://endpoints-api.cumulo.com.es/v1`. Every chain has RPC routes, and XRPL EVM mainnet and testnet also have EVM JSON-RPC routes.
 
 No API key, open CORS and about 60 requests per minute per IP (status checks and badges allow more). Beyond the limit the answer is `429` with a `Retry-After` header. Inside v1, fields are only added, never renamed or removed.
 
@@ -266,13 +302,15 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 | `/metrics`, `/{chain}/metrics` | Prometheus metrics |
 | `/health`, `/scoring`, `/openapi.json` | Service health, method and specification |
 
+For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
+
 ### Choosing an endpoint
 
 | Filter | Values |
 |---|---|
-| `preset` | `balanced` (default), `wallet`, `indexer`, `backend` |
+| `preset` | `balanced` (default), `wallet`, `indexer`, `backend`. EVM also: `relayer` |
 | `region` | `US`, `EU`, `CA`, `AS` |
-| `need` | `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive` |
+| `need` | RPC: `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive`<br>EVM: `ws`, `cors`, `tls`, `logs`, `fullhistory` (block 1), `archive` (old state) |
 | `maxLag` | Maximum blocks behind |
 | `minUptime` | Minimum 30 day uptime percentage |
 | `limit`, `size` | Number of results (`rank`, `set`) |
@@ -281,6 +319,9 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 ```text
 # Three endpoints for a browser wallet in Europe
 GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/rank?preset=wallet&region=EU&need=cors,ws&maxLag=3&limit=3
+
+# Best XRPL EVM endpoint for a relayer, with working logs
+GET https://endpoints-api.cumulo.com.es/v1/xrplevm-mainnet/evm/best?preset=relayer&need=logs
 ```
 
 Rankings reflect the latest check, so keep a fallback endpoint. The API does not proxy requests.
@@ -330,12 +371,12 @@ Full results of each checker:
 | Cosmos Hub testnet | `cosmos-testnet` | [RPC Scan](https://cumulo.pro/services/cosmos_testnet/rpcscan), [Status](https://cumulo.pro/services/cosmos_testnet/endpoints-status) | [API Scan](https://cumulo.pro/services/cosmos_testnet/apiscan) | |
 | Celestia mainnet | `celestia-mainnet` | [RPC Scan](https://cumulo.pro/services/celestia/rpcscan), [Status](https://cumulo.pro/services/celestia/endpoints-status) | [API Scan](https://cumulo.pro/services/celestia/apiscan) | |
 | Celestia testnet (Mocha) | `celestia-testnet` | [RPC Scan](https://cumulo.pro/services/celestia_mocha/rpcscan), [Status](https://cumulo.pro/services/celestia_mocha/endpoints-status) | [API Scan](https://cumulo.pro/services/celestia_mocha/apiscan) | |
-| XRPL EVM mainnet | `xrplevm-mainnet` | [RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpcscan), [Status](https://cumulo.pro/services/xrplevm_mainnet/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm_mainnet/apiscan) | Yes |
-| XRPL EVM testnet | `xrplevm-testnet` | [RPC Scan](https://cumulo.pro/services/xrplevm/rpcscan), [Status](https://cumulo.pro/services/xrplevm/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm/apiscan) | Yes |
-| Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | Yes |
+| XRPL EVM mainnet | `xrplevm-mainnet` | [RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpcscan), [Status](https://cumulo.pro/services/xrplevm_mainnet/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm_mainnet/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpc_scan_evm), API v1 |
+| XRPL EVM testnet | `xrplevm-testnet` | [RPC Scan](https://cumulo.pro/services/xrplevm/rpcscan), [Status](https://cumulo.pro/services/xrplevm/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm/rpc_scan_evm), API v1 |
+| Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | Basic check |
 | Gnoland mainnet | `gnoland-mainnet` | [RPC Scan](https://cumulo.pro/services/gnoland/rpcscan), [Status](https://cumulo.pro/services/gnoland/endpoints-status) | | |
 | Gnoland testnet | `gnoland-testnet` | [RPC Scan](https://cumulo.pro/services/gnoland_testnet/rpcscan), [Status](https://cumulo.pro/services/gnoland_testnet/endpoints-status) | | |
-| Monad mainnet and testnet | | | | Yes |
+| Monad mainnet and testnet | | | | Basic check |
 
 Which deeper checks apply depends on the chain:
 
@@ -368,11 +409,12 @@ Endpoint lists are public JSON files. Open a pull request on the file of your ch
   "rpc": "https://rpc.example.com",
   "archive_rpc": "https://rpc-archive.example.com",
   "api": "https://api.example.com",
-  "evm": "https://evm.example.com"
+  "evm": "https://evm.example.com",
+  "evm_ws": "wss://evm-ws.example.com"
 }
 ```
 
-Fill in only the fields you offer. Changes are picked up in the following check cycles.
+Fill in only the fields you offer (`evm_ws` is used for XRPL EVM). Changes are picked up in the following check cycles.
 
 ---
 
@@ -385,6 +427,7 @@ Fill in only the fields you offer. Changes are picked up in the following check 
 | CORS shown as not enabled or failing | `Access-Control-Allow-Origin` must be `*` or `https://cumulo.pro`. Browser access also needs the `OPTIONS` preflight to pass |
 | A chain list is empty or shows "Config Error" | The JSON file of the chain has a syntax error |
 | New endpoint shows Insufficient data | Normal during the first 3 days |
+| An EVM endpoint has no `ws_url` | Add `evm_ws` to the list. The WebSocket must deliver block headers |
 
 ---
 
