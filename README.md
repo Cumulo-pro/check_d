@@ -1,443 +1,133 @@
-<div align="center">
+# STRK20 Privacy Pool Dashboard
 
-<img src="assets/banner.png" alt="check_d: decentralized endpoint monitoring by Cumulo" width="100%">
+> **Current.**
 
-![Version](https://img.shields.io/badge/version-5.5-FFA500?labelColor=321A0C)
-![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
-![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
-![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
+Public metrics for the [STRK20 privacy pool](https://strk20.starknet.io/docs/contract-addresses) on Starknet mainnet: deposits, withdrawals, assets, pool fee and the addresses that interact with it. Built by Cumulo from the pool's own events, read from our Starknet node.
 
-**[Live dashboards](https://cumulo.pro/services/check_d/)** &nbsp;·&nbsp; **[OpenAPI](https://endpoints-api.cumulo.com.es/v1/openapi.json)** &nbsp;·&nbsp; **[Scoring method](https://endpoints-api.cumulo.com.es/v1/scoring)** &nbsp;·&nbsp; **[Revision history](#-revision-history)**
+**[Open the dashboard](https://cumulo.pro/services/starknet/strk20)**  ·  **[Data file (JSON)](https://attestation.starknet.cumulo.com.es/strk20_summary.json)**
 
-</div>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/strk20-dark.png">
+  <img src="assets/strk20-light.png" alt="STRK20 Privacy Pool dashboard by Cumulo" width="100%">
+</picture>
 
-check_d is Cumulo's independent monitor for public blockchain endpoints. It sends real protocol requests from several regions and shows whether an endpoint answers, how fast, how current its data is, how much history it serves, what can be built with it and how steady it has been.
+<sub>Screenshot taken on 7 December 2026. Live figures are on the dashboard.</sub>
 
 ---
 
-## 🕓 Revision history
+## 📊 What it shows
 
-What changes in each version of check_d, newest first. Each release adds a new entry.
+| Metric | Meaning |
+|---|---|
+| Deposits | `Deposit` and `OpenNoteDeposited` events of the pool contract |
+| Withdrawals to users | `Withdrawal` events, without the fee payments to paymasters |
+| Fee payments | `Withdrawal` events whose recipient is an inferred paymaster |
+| Depositor addresses | Distinct addresses that appear as depositor |
+| Net amount | Deposits minus withdrawals for each token, in token units |
+| Pool fee per tx | Latest `FeeAmountSet` value, with its full history |
+| Who interacts | Addresses grouped by what is known about them |
 
-| Version | Date | In short |
-|---|---|---|
-| **5.5** (current) | 30 November 2026 | EVM JSON-RPC in the API v1 |
-| **5.4** | November 2026 | Score, new RPC measurements and public API v1 |
-| **5.1** | 29 September 2026 | Asia-Pacific region |
-| **5.0** | 4 September 2026 | CORS, TLS, timestamps and Smart Endpoint Selector |
-| **4.1** | 3 August 2026 | Clearer errors and cleaner history |
-| **4.0** | May 2026 | Direct REST checks and Europe region |
-| **1 to 3** | 2024 and 2025 | First checkers |
+Daily figures use UTC days. Assets and daily activity can be downloaded as CSV or JSON from the dashboard.
 
-<details open>
-<summary><b>Version 5.5 (30 November 2026)</b></summary>
-
-EVM JSON-RPC endpoints of XRPL EVM join the API v1, with their own score (`evm-1.0`). The RPC scoring method stays at 5.4.
-
-**➕ Added**
-- EVM JSON-RPC interface in the API v1 for XRPL EVM mainnet and testnet, checked from four regions every 5 minutes.
-- Block lag, history served, `eth_getLogs`, WebSocket, CORS preflight, chain id and block hash integrity for these endpoints.
-- Score from 0 to 100 with a fifth profile for relayers.
-- Endpoint selection, history, status check, badges and Prometheus metrics for EVM endpoints.
-
-**🔼 Improved**
-- EVM RPC Scan rebuilt on the API in the style of RPC Scan, with score and best pick per profile.
-- Developers page with an EVM JSON-RPC section.
-
-</details>
-
-<details>
-<summary><b>Version 5.4 (November 2026)</b></summary>
-
-Scoring method 5.4. Includes the intermediate steps 5.2 and 5.3. The new measurements and the score apply to RPC endpoints.
-
-**➕ Added**
-- Score from 0 to 100 built on six perspectives, with an integrity gate, four profiles and five levels.
-- Block lag, history served, search tests, WebSocket, CORS preflight, block hash integrity and application version.
-- Declared archive endpoints checked and listed as separate entries.
-- Public API v1 with OpenAPI specification: endpoint selection, history, reports (beta), events, status check, badges and Prometheus metrics.
-- "Status over time" and "Developers" pages, and daily history kept for 400 days.
-- Gnoland mainnet.
-
-**🔼 Improved**
-- Endpoint status decided by the majority of regions.
-- Chain halts are not counted against availability.
-- A region is left out for an endpoint hosted at the same site as that checker.
-- Checks aligned every 5 minutes; expired and repeated results are discarded.
-- RPC Scan redesigned: detail view, best pick, CSV export, dark mode and mobile view.
-
-**➖ Removed or replaced**
-- Status taken from a single region: replaced by the majority.
-- Ordering by reliability and latency: replaced by the score in v1. The `best-rpc` and `rank-rpcs` URLs keep the previous ordering.
-
-</details>
-
-<details>
-<summary><b>Version 5.1 (29 September 2026)</b></summary>
-
-**➕ Added**
-- Fourth monitoring region, Asia-Pacific (RPC and REST API).
-
-**🔼 Improved**
-- Global latency weighted by zone, so North America counts once.
-- An endpoint with no data from a zone can no longer lead the ranking because of it.
-
-</details>
-
-<details>
-<summary><b>Version 5.0 (4 September 2026)</b></summary>
-
-**➕ Added**
-- Last check and last success timestamps, and smoothed latency.
-- CORS, TLS certificate and rate limit information.
-- Smart Endpoint Selector (`best-rpc`, `rank-rpcs`, `best-api`, `rank-apis`).
-
-**➖ Removed or replaced**
-- Pruned or archive guessed from the earliest block height: replaced by the data declared by each operator.
-
-</details>
-
-<details>
-<summary><b>Version 4.1 (3 August 2026)</b></summary>
-
-**🔼 Improved**
-- Clearer error detail for HTTP failures.
-- Reliability history cleared for endpoints that are no longer listed.
-- A broken endpoint list is shown as a configuration error instead of an empty table.
-
-</details>
-
-<details>
-<summary><b>Version 4.0 (May 2026)</b></summary>
-
-**➕ Added**
-- Europe monitoring region.
-- Aggregator cache and protection against overlapping check cycles.
-
-**🔼 Improved**
-- RPC checks through `GET /status`, with an 8 second timeout.
-- No latency recorded for failed requests.
-
-**➖ Removed or replaced**
-- Browser based REST checks (Puppeteer): replaced by direct requests.
-
-</details>
-
-<details>
-<summary><b>Version 1 to 3 (2024 and 2025)</b></summary>
-
-**➕ Added**
-- First RPC and REST API checkers.
-- Grouping by chain, several regions and reliability history.
-
-</details>
+No dollar values are shown, because there is no on-chain price source for these tokens.
 
 ---
 
-## 📊 Dashboards
+## 🛠️ How the numbers are built
 
-**[RPC Scan](https://cumulo.pro/services/cosmos/rpcscan):** score, lag and latency per region, with the current best pick.
+**Contract.** Pool `0x040337b1af3c663e86e333bab5a4b28da8d4652a15a69beee2b677776ffe812a`, indexed from its deployment block 8,978,970.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/rpc-scan-dark.png">
-  <img src="assets/rpc-scan-light.png" alt="RPC Scan table for Cosmos Hub with score, lag and latency per region" width="100%">
-</picture>
+**Source.** The indexer reads the pool events from Cumulo's Starknet mainnet node about every five minutes and stays 10 blocks behind the chain head.
 
-<details>
-<summary><b>Endpoint detail:</b> every check behind the score and the profiles it suits</summary>
-<br>
+**Decoding.** Events are decoded with the contract's own ABI. When the contract is upgraded, the ABI is reloaded. The data file states the class in use and whether we have reviewed it.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/endpoint-detail-dark.png">
-  <img src="assets/endpoint-detail-light.png" alt="Detail view of one endpoint with all checks and score parts" width="100%">
-</picture>
+**A deposit is a pool event.** Tokens sent to the contract with a plain token transfer are not deposits, even if a block explorer labels them that way. The token contract emits `Transfer`; only the pool emits `Deposit` and `OpenNoteDeposited`.
 
-</details>
+**Paymasters are inferred.** Users repay the pool fee to a paymaster with a withdrawal ([Starknet docs](https://docs.starknet.io/build/starknet-privacy/paymasters)). An address is treated as a paymaster when at least 25 of the STRK withdrawals it receives equal exactly the fee in force at that block. Every withdrawal to it, in any token, then counts as a fee payment.
 
-<details>
-<summary><b>Status over time:</b> network overview and daily availability per endpoint</summary>
-<br>
+**Who interacts.** Each address is placed in one group, in this order:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.png">
-  <img src="assets/status-light.png" alt="Status over time page with network overview and 30 day availability" width="100%">
-</picture>
-
-</details>
-
-<sub>Cosmos Hub mainnet, December 2026.</sub>
+1. Official infrastructure, from the [official contract list](https://strk20.starknet.io/docs/contract-addresses).
+2. Inferred fee paymasters.
+3. Hackathon projects, from the contracts each project declares for itself in the [STRK20 hackathon registry](https://github.com/starkience/strk20-hackathon). The registry is read once a day. A declaration that is no longer public is no longer shown, and it cannot claim an address from the two groups above.
+4. Addresses that registered a viewing key.
+5. Integration contracts, undeployed addresses and other accounts.
 
 ---
 
-## 🌐 How it works
+## ✅ Balance check
 
-Independent checkers in the **United States, France, Spain and Asia-Pacific** query every listed endpoint. An aggregator merges the regional results, decides each status and publishes them through the API and the dashboards.
+Once a day, the net amount of every token is compared with `balance_of(pool)` on the token contract at the same block. The dashboard shows the result above the assets table, and the data file lists each token with its status.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.png">
-  <img src="assets/how-it-works-light.png" alt="Endpoint lists feed the regional checkers in the United States, France, Spain and Asia-Pacific, which query the public endpoints. An aggregator sets the majority status and the score and publishes them to the API, the dashboards, badges and Prometheus." width="100%">
-</picture>
+| Status | Meaning |
+|---|---|
+| `match` | The contract holds exactly what the pool events account for |
+| `holds_more` | The contract holds more, for example after a plain token transfer to it |
+| `holds_less` | The contract holds less. The dashboard shows a warning |
+| `unreadable` | The token balance could not be read |
 
-| Checker | Request | Regions | Frequency |
+On 7 December 2026, 91 of 93 tokens matched exactly. The other two hold more, because of these plain transfers, none of which emits a pool event:
+
+| Token | Extra amount | Block | Transaction |
 |---|---|---|---|
-| RPC (CometBFT) | `GET /status`, plus the deeper checks below | US, EU, ES, AS | 5 minutes |
-| REST API (Cosmos SDK) | `GET /cosmos/auth/v1beta1/bech32` | US, EU, ES, AS | 5 minutes |
-| EVM JSON-RPC in API v1 (XRPL EVM) | `eth_chainId` and `eth_blockNumber`, plus the deeper checks below | US, EU, ES, AS | 5 minutes |
-| EVM JSON-RPC, basic check | `eth_blockNumber` | US, EU, ES | 1 hour |
-
-The region codes are `US` (United States), `EU` (France), `ES` (Spain) and `AS` (Asia-Pacific).
-
-### Status
-
-| RPC status | Meaning |
-|---|---|
-| Synced | Answers, is not catching up and its latest block is less than 5 minutes old |
-| Not Synced | Answers, but is catching up or its latest block is older |
-| Error | No valid answer |
-
-EVM endpoints in the API v1 use the same three states: Error also covers a wrong chain id, and Not Synced also covers more than 50 blocks behind.
-
-RPC endpoints and EVM endpoints in the API v1 take the status reported by the majority of regions. REST API and basic EVM checks report working or not.
-
-### Latency
-
-Latency is measured from request to valid response, and failed requests record none. For RPC, REST API and API v1 EVM endpoints, the global figure averages three zones (North America, Europe and Asia), so the two European regions count once, and a smoothed value reduces the effect of single spikes.
+| STRK | 1 | 14,524,820 | [`0xb6d83f1d…b62ec9`](https://starkscan.co/tx/0xb6d83f1d7eeb2d3f554960eb168600423ec80d59c21b37b2de3a6353b62ec9) |
+| STRK | 0.1 | 14,526,725 | [`0x25d6e3e2…e3ee58`](https://starkscan.co/tx/0x25d6e3e251b8a306044c32bf5bfee4cf638bd259af0b9ff6ec6e93446e3ee58) |
+| SLAY | 9,611.8527 | 9,086,015 | [`0x7eed2e10…745b2e`](https://starkscan.co/tx/0x7eed2e1088ac5eb49969efc9b31bc89d4c1337f3b7b8a4198657f6690745b2e) |
 
 ---
 
-## 🔎 What it measures on RPC endpoints
+## 🧪 Cross-check with a node that is not ours
 
-| Measurement | What it tells | Frequency |
-|---|---|---|
-| Status and latency | Whether it answers, and how fast from each region | 5 minutes |
-| Block lag | Estimated from the age of the latest block | 5 minutes |
-| History | Blocks served by the node, and declared archive endpoints | 30 minutes |
-| Searches | `tx_search`, search by event and `block_results`, on a recent block with known transactions | 30 minutes |
-| WebSocket | Connection, first block header, delay and missed blocks | 30 minutes |
-| Browser access | CORS, including the `OPTIONS` preflight | 30 minutes |
-| TLS | Certificate validity and expiry | 1 hour |
-| Integrity | Block hash against the majority at a common height, and chain id | 30 minutes |
-| Application version | Compared with the one most used on the chain | 30 minutes |
+On 7 December 2026 we repeated the figures against a [public RPC node](https://starknet-rpc.publicnode.com). We ran this check ourselves: the data source is independent, the review is not.
 
-- A check that does not apply to a chain, or cannot be measured, is left out and never guessed.
-- Results that cannot be refreshed expire.
-- Rate limit headers are shown when a server sends them.
-- Archive RPC endpoints are the ones their operator declares as such.
-
-### EVM JSON-RPC endpoints (XRPL EVM)
-
-| Measurement | What it tells | Frequency |
-|---|---|---|
-| Status and latency | Whether it answers with the right chain id, and how fast from each region | 5 minutes |
-| Block lag | Blocks behind the highest head seen on the chain | 5 minutes |
-| History | Blocks served, old state (a balance at block 2) and block 1 | 5 minutes |
-| Logs | `eth_getLogs` over a small recent range | 5 minutes |
-| WebSocket | Connection, block headers through `eth_subscribe` `newHeads`, delay and missed blocks | 5 minutes |
-| Browser access | CORS, including the `OPTIONS` preflight | 5 minutes |
-| TLS | Certificate validity and expiry | 1 hour |
-| Integrity | Chain id, and block hash against the majority at a common height | 5 minutes |
-
-The WebSocket address comes from the endpoint list and is published as `ws_url` only when it delivers block headers.
-
----
-
-## 🏅 Score
-
-Each RPC endpoint, and each EVM endpoint in the API v1, gets a score from 0 to 100. Both share the six perspectives and the levels; the EVM score is versioned apart (`evm-1.0`).
-
-| Perspective | Question | Balanced | Wallet | Indexer | Backend | Relayer (EVM) |
-|---|---|---|---|---|---|---|
-| Availability | Is it there, steadily? | 25 | 25 | 20 | 35 | 35 |
-| Freshness | Does it have the latest data? | 20 | 25 | 15 | 25 | 30 |
-| Speed | Does it answer fast from where I am? | 20 | 25 | 10 | 10 | 5 |
-| Depth | How much history and which searches? | 15 | 5 | 35 | 10 | 5 |
-| Capabilities | Which interfaces can I use? | 10 | 15 | 15 | 10 | 20 |
-| Operation | Is it well maintained? | 10 | 5 | 5 | 10 | 5 |
-
-| Level | Rule |
+| Compared | Result |
 |---|---|
-| Reference | 90 or more, with integrity passed, at least 99% availability (statistical lower bound, 30 days) and every perspective measured on the chain |
-| Solid | 75 or more |
-| Usable | 50 to 74.9 |
-| Degraded | Under 50, or integrity failed |
-| Insufficient data | Less than 3 days of samples |
+| Pool events up to block 19,123,002 | 168,423, identical to our index |
+| Net amount and `balance_of` per token, same block | 93 of 93 identical |
+| Daily activity, 21 April to 6 December 2026 | 224 days with activity, no differences |
+| Pool fee and its five changes | Same values and blocks |
+| Contract classes | Upgrades at blocks 11,632,886 and 15,337,340 |
 
-- **Availability** covers the last 30 days. Chain halts are not counted against it.
-- **Integrity** adds no points: a different block hash or chain id disqualifies the endpoint.
-- **Profiles:** Wallet requires CORS and a valid certificate. Indexer requires transaction search (`eth_getLogs` on EVM) and enough history. Relayer requires `eth_getLogs`.
-- **Coverage:** each score shows how much of it was measured.
+### Check a balance yourself
 
-The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/v1/scoring), generated by the same code that computes the scores. The weights are an editorial choice by Cumulo, not an industry standard.
+Take `block` and a token's `onchain` value from `balance_check` in the data file, then ask any Starknet RPC for the same balance. This example reads STRK at block 19,140,544:
 
----
-
-## 🤝 Fair measurement
-
-- A checker is not used for an endpoint hosted at the same site, and the response lists the excluded region.
-- Endpoints operated by Cumulo are labelled and scored with the same rules as every other endpoint.
-- Events and incidents are recorded only once confirmed, and an outage of one of our regions is not counted as an endpoint incident.
-
----
-
-## 🔌 Public API v1
-
-Base URL: `https://endpoints-api.cumulo.com.es/v1`. Every chain has RPC routes, and XRPL EVM mainnet and testnet also have EVM JSON-RPC routes.
-
-No API key, open CORS and about 60 requests per minute per IP (status checks and badges allow more). Beyond the limit the answer is `429` with a `Retry-After` header. Inside v1, fields are only added, never renamed or removed.
-
-| Route | Returns |
-|---|---|
-| `/chains` | Monitored chains and their ids |
-| `/{chain}/summary` | Totals, latency by region and median lag |
-| `/{chain}/rpc/endpoints` | Every endpoint with all its measurements (`/{id}` for one) |
-| `/{chain}/rpc/best` | One endpoint |
-| `/{chain}/rpc/rank` | Healthy endpoints in order |
-| `/{chain}/rpc/set` | Endpoints from different operators, to compare answers |
-| `/{chain}/rpc/endpoints/{id}/history` | Availability and latency percentiles |
-| `/{chain}/rpc/endpoints/{id}/daily` | Day by day series |
-| `/{chain}/report` | Monthly, quarterly or custom report, JSON or CSV (beta) |
-| `/{chain}/events` | Changes in status, capabilities, versions and chain halts |
-| `/{chain}/incidents` | Periods when an endpoint was not healthy |
-| `/{chain}/upgrades` | Versions, adoption and recovery after halts |
-| `/{chain}/rpc/endpoints/{id}/status` | `200` if healthy, `503` if not, for uptime monitors |
-| `/{chain}/rpc/endpoints/{id}/badge.svg` | Badge: status, uptime, latency or lag |
-| `/metrics`, `/{chain}/metrics` | Prometheus metrics |
-| `/health`, `/scoring`, `/openapi.json` | Service health, method and specification |
-
-For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
-
-### Choosing an endpoint
-
-| Filter | Values |
-|---|---|
-| `preset` | `balanced` (default), `wallet`, `indexer`, `backend`. EVM also: `relayer` |
-| `region` | `US`, `EU`, `ES`, `AS`. `CA`, used until December 2026, is still accepted and answered as `US` |
-| `need` | RPC: `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive`<br>EVM: `ws`, `cors`, `tls`, `logs`, `fullhistory` (block 1), `archive` (old state) |
-| `maxLag` | Maximum blocks behind |
-| `minUptime` | Minimum 30 day uptime percentage |
-| `limit`, `size` | Number of results (`rank`, `set`) |
-| `sort=latency` | Order by reliability and latency instead of score |
-
-```text
-# Three endpoints for a browser wallet in Europe
-GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/rank?preset=wallet&region=EU&need=cors,ws&maxLag=3&limit=3
-
-# Best XRPL EVM endpoint for a relayer, with working logs
-GET https://endpoints-api.cumulo.com.es/v1/xrplevm-mainnet/evm/best?preset=relayer&need=logs
+```bash
+curl -s https://starknet-rpc.publicnode.com -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"starknet_call","params":[{"contract_address":"0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d","entry_point_selector":"0x35a73cd311a05d46deda634c5ee045db92f811b4e74bca4437fcb5302b7af33","calldata":["0x040337b1af3c663e86e333bab5a4b28da8d4652a15a69beee2b677776ffe812a"]},{"block_number":19140544}]}'
 ```
 
-Rankings reflect the latest check, so keep a fallback endpoint. The API does not proxy requests.
-
-### Live badges
-
-Cumulo's own Cosmos Hub endpoint, measured with the same rules as every other one:
-
-![status](https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/endpoints/cumulo/badge.svg?metric=status)
-![uptime](https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/endpoints/cumulo/badge.svg?metric=uptime)
-![lag](https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/endpoints/cumulo/badge.svg?metric=lag)
-
-Add one to your own README:
-
-```markdown
-![status](https://endpoints-api.cumulo.com.es/v1/{chain}/rpc/endpoints/{id}/badge.svg?metric=status)
-```
+The result is `0xb1eed808975d9bb7f226b`, in base units with 18 decimals (about 13,444,236 STRK). The public node must keep state for the requested block.
 
 ---
 
-## 🏆 Smart Endpoint Selector
+## 📦 Data file
 
-For new integrations use `best`, `rank` and `set` in [API v1](#-public-api-v1). The earlier routes remain available and keep their ordering (healthy endpoints by 7 day reliability, then smoothed latency):
+[`strk20_summary.json`](https://attestation.starknet.cumulo.com.es/strk20_summary.json) feeds the dashboard. Amounts are strings in base units: divide by `10^decimals`.
 
-| Route | Returns |
+| Field | Content |
 |---|---|
-| `https://aggregate-rpcs.cumulo.com.es/best-rpc?chain={chain}` | Top RPC endpoint |
-| `https://aggregate-rpcs.cumulo.com.es/rank-rpcs?chain={chain}` | Ranked RPC list |
-| `https://aggregate-apis.cumulo.com.es/best-api?chain={chain}` | Top REST API endpoint |
-| `https://aggregate-apis.cumulo.com.es/rank-apis?chain={chain}` | Ranked REST API list |
-
-`chain` is the name used in [`chains.json`](https://raw.githubusercontent.com/Cumulo-pro/Cumulo-Front-Chain/refs/heads/main/chains.json), URL encoded (for example `Cosmos+mainnet`). Add `&region=US`, `EU`, `ES` or `AS` to order by one region.
-
-Full results of each checker:
-
-- RPC: `https://aggregate-rpcs.cumulo.com.es/aggregate-rpcs`
-- REST API: `https://aggregate-apis.cumulo.com.es/aggregate-apis`
-- EVM JSON-RPC: `https://aggregate-evm-rpcs.cumulo.com.es/aggregate-evm`
+| `schema_version` | Currently `2` |
+| `generated_at`, `chain_head`, `indexed_to_block` | Freshness of the data |
+| `totals` | Counters, including pool transactions with and without a fee payment. `withdrawals_fee_reimbursement` counts the fee payments |
+| `daily_activity` | Per day: `dep`, `open`, `wd_user`, `wd_fee`, `new_depositors` |
+| `tokens` | Per token: deposited, withdrawn, `net` and event counts |
+| `balance_check` | Block, time and per token `accounted`, `onchain`, `difference`, `status` |
+| `decoding` | Pool class hash, reviewed class and events that could not be decoded |
+| `registry` | Last full read of the hackathon registry and its number of entries |
+| `fee_history` | Fee amount and fee collector changes |
+| `interaction_buckets`, `official_infra`, `projects` | Who interacts with the pool |
 
 ---
 
-## 📍 Coverage
+## ⚠️ What these numbers cannot tell you
 
-Every dashboard and developers page is also gathered in the [check_d portal](https://cumulo.pro/services/check_d/).
-
-| Chain | v1 chain id | RPC | REST API | EVM JSON-RPC |
-|---|---|---|---|---|
-| Cosmos Hub mainnet | `cosmos-mainnet` | [RPC Scan](https://cumulo.pro/services/cosmos/rpcscan), [Status](https://cumulo.pro/services/cosmos/endpoints-status) | [API Scan](https://cumulo.pro/services/cosmos/apiscan) | |
-| Cosmos Hub testnet | `cosmos-testnet` | [RPC Scan](https://cumulo.pro/services/cosmos_testnet/rpcscan), [Status](https://cumulo.pro/services/cosmos_testnet/endpoints-status) | [API Scan](https://cumulo.pro/services/cosmos_testnet/apiscan) | |
-| Celestia mainnet | `celestia-mainnet` | [RPC Scan](https://cumulo.pro/services/celestia/rpcscan), [Status](https://cumulo.pro/services/celestia/endpoints-status) | [API Scan](https://cumulo.pro/services/celestia/apiscan) | |
-| Celestia testnet (Mocha) | `celestia-testnet` | [RPC Scan](https://cumulo.pro/services/celestia_mocha/rpcscan), [Status](https://cumulo.pro/services/celestia_mocha/endpoints-status) | [API Scan](https://cumulo.pro/services/celestia_mocha/apiscan) | |
-| XRPL EVM mainnet | `xrplevm-mainnet` | [RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpcscan), [Status](https://cumulo.pro/services/xrplevm_mainnet/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm_mainnet/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm_mainnet/rpc_scan_evm), API v1 |
-| XRPL EVM testnet | `xrplevm-testnet` | [RPC Scan](https://cumulo.pro/services/xrplevm/rpcscan), [Status](https://cumulo.pro/services/xrplevm/endpoints-status) | [API Scan](https://cumulo.pro/services/xrplevm/apiscan) | [EVM RPC Scan](https://cumulo.pro/services/xrplevm/rpc_scan_evm), API v1 |
-| Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | [Basic check](https://cumulo.pro/services/dymension/rpc_scan_evm) |
-| Gnoland mainnet | `gnoland-mainnet` | [RPC Scan](https://cumulo.pro/services/gnoland/rpcscan), [Status](https://cumulo.pro/services/gnoland/endpoints-status) | | |
-| Gnoland testnet | `gnoland-testnet` | [RPC Scan](https://cumulo.pro/services/gnoland_testnet/rpcscan), [Status](https://cumulo.pro/services/gnoland_testnet/endpoints-status) | | |
-| Monad mainnet and testnet | | | | Basic check |
-
-Which deeper checks apply depends on the chain:
-
-| Check | Chains |
-|---|---|
-| History, searches, CORS preflight, integrity | All RPC chains |
-| `tx_search` and search by event | All RPC chains except Gnoland, which has `block_results` |
-| Block lag | All RPC chains except Dymension |
-| Application version | All RPC chains except Gnoland |
-| WebSocket | Cosmos Hub, Celestia and XRPL EVM |
+- Transfers between users inside the pool, balances per user and the sender of each withdrawal are encrypted on-chain.
+- An address is not a person. Shadow accounts and anonymizers group many users under one address.
+- Paymasters are identified by behaviour. Their operator is not published.
+- Not every pool transaction includes a fee payment to those addresses. The reason has not been established.
+- Project names are self-declared and not verified by us. Most addresses stay unidentified, which is expected in a privacy pool.
 
 ---
-
-## ➕ Add or update an endpoint
-
-Endpoint lists are public JSON files. Open a pull request on the file of your chain:
-
-| Chain | List |
-|---|---|
-| Cosmos Hub | [mainnet](https://github.com/Cumulo-pro/cumulo-cosmoshub-infra/blob/main/data/validators.json), [testnet](https://github.com/Cumulo-pro/cumulo-cosmoshub-infra/blob/main/data/validators_testnet.json) |
-| Celestia | [mainnet](https://github.com/Cumulo-pro/Cumulo-Front-Chain/blob/main/Celestia/data/validators.json), [testnet](https://github.com/Cumulo-pro/Cumulo-Front-Chain/blob/main/Celestia/data/validators_mocha-5.json) |
-| XRPL EVM | [mainnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_testnet.json) |
-| Dymension | [mainnet](https://github.com/Cumulo-pro/Cumulo-Front-Chain/blob/main/Dymension/data/validators.json) |
-| Gnoland | [mainnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_testnet.json) |
-| Monad | [mainnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_mainnet_monad.json), [testnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_testnet_monad.json) |
-
-```json
-{
-  "name": "ProviderName",
-  "rpc": "https://rpc.example.com",
-  "archive_rpc": "https://rpc-archive.example.com",
-  "api": "https://api.example.com",
-  "evm": "https://evm.example.com",
-  "evm_ws": "wss://evm-ws.example.com"
-}
-```
-
-Fill in only the fields you offer (`evm_ws` is used for XRPL EVM). Changes are picked up in the following check cycles.
-
----
-
-## 🩺 Troubleshooting
-
-| Symptom | What to check |
-|---|---|
-| Works in a browser but shows Error | Blocked data centre addresses (403), rate limits or answers slower than 8 seconds. Test `GET {rpc}/status` |
-| REST API shows Error | `/cosmos/auth/v1beta1/bech32` must be exposed |
-| CORS shown as not enabled or failing | `Access-Control-Allow-Origin` must be `*` or `https://cumulo.pro`. Browser access also needs the `OPTIONS` preflight to pass |
-| A chain list is empty or shows "Config Error" | The JSON file of the chain has a syntax error |
-| New endpoint shows Insufficient data | Normal during the first 3 days |
-| An EVM endpoint has no `ws_url` | Add `evm_ws` to the list. The WebSocket must deliver block headers |
-
----
-
-## 💬 Feedback
-
-Feedback from validators, wallet and dApp developers, indexers and other operators is welcome. Please open an issue in this repository.
 
 <div align="center">
 
