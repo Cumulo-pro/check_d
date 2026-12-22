@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="check_d: decentralized endpoint monitoring by Cumulo" width="100%">
 
-![Version](https://img.shields.io/badge/version-5.5-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-5.6-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
@@ -11,7 +11,7 @@
 
 </div>
 
-check_d is Cumulo's independent monitor for public blockchain endpoints. It sends real protocol requests from several regions and shows whether an endpoint answers, how fast, how current its data is, how much history it serves, what can be built with it and how steady it has been.
+check_d is Cumulo's independent monitor for public blockchain endpoints. It sends real protocol requests from several regions and shows whether an endpoint answers, how fast, how current its data is, how much history it serves, what can be built with it and how steady it has been. When one fails, it also says why.
 
 ---
 
@@ -21,7 +21,8 @@ What changes in each version of check_d, newest first. Each release adds a new e
 
 | Version | Date | In short |
 |---|---|---|
-| **5.5** (current) | 30 November 2026 | EVM JSON-RPC in the API v1 |
+| **5.6** (current) | 22 December 2026 | Failure causes, track record and network of each endpoint |
+| **5.5** | 30 November 2026 | EVM JSON-RPC in the API v1 |
 | **5.4** | November 2026 | Score, new RPC measurements and public API v1 |
 | **5.1** | 29 September 2026 | Asia-Pacific region |
 | **5.0** | 4 September 2026 | CORS, TLS, timestamps and Smart Endpoint Selector |
@@ -30,6 +31,24 @@ What changes in each version of check_d, newest first. Each release adds a new e
 | **1 to 3** | 2024 and 2025 | First checkers |
 
 <details open>
+<summary><b>Version 5.6 (22 December 2026)</b></summary>
+
+Each endpoint now explains itself: why it fails, how long it has been stable and in which network it runs. The scoring methods stay at 5.4 (RPC) and `evm-1.0` (EVM).
+
+**➕ Added**
+- Cause of each failure, by region: DNS, connection, timeout, TLS, HTTP errors, stale data, wrong chain and others. Status events include it too.
+- Track record per endpoint: days without incidents, last incident with its cause, and incidents and downtime over 7, 30 and 90 days.
+- Network of each endpoint: autonomous system, provider and whether it sits behind a known proxy or CDN.
+- `snapshot` route for RPC and EVM: health, summary, every endpoint and the ranking from one single collection, with the reason for each exclusion.
+- Chain halts in progress, the state of each checker and the majority block hash.
+
+**🔼 Improved**
+- Exclusion reasons also available in the RPC ranking with `includeExcluded=true`.
+- Clearer definitions in the OpenAPI specification.
+
+</details>
+
+<details>
 <summary><b>Version 5.5 (30 November 2026)</b></summary>
 
 EVM JSON-RPC endpoints of XRPL EVM join the API v1, with their own score (`evm-1.0`). The RPC scoring method stays at 5.4.
@@ -271,6 +290,22 @@ The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/
 
 ---
 
+## 🧭 Context for each endpoint
+
+The score says how good an endpoint is. These three fields of the API v1 say why it fails, how it has behaved and where it runs. They apply to RPC and EVM endpoints and do not change the score or the order.
+
+| Field | Question | Content |
+|---|---|---|
+| `failure` | Why does it fail? | Cause and HTTP code, overall and by region. `null` when every region sees it healthy |
+| `stability` | Has it been steady? | Days without incidents, last incident and its cause, and incidents and downtime over 7, 30 and 90 days |
+| `hosting` | Where does it run? | Autonomous system, provider, and the proxy or CDN in front of it, if a known one is seen |
+
+- **Causes:** `dns`, `connection`, `timeout`, `tls`, `http_5xx`, `http_blocked`, `http_other`, `invalid_response`, `rpc_error`, `wrong_chain`, `stale`, `syncing` and `unknown`.
+- **Windows:** each one says whether it is `complete`, so a recent endpoint is not mistaken for a proven one.
+- **Networks:** useful to choose a fallback on a different provider. Behind a proxy, the network shown is the one of the proxy. IP addresses are not published. Autonomous system data comes from Team Cymru.
+
+---
+
 ## 🤝 Fair measurement
 
 - A checker is not used for an endpoint hosted at the same site, and the response lists the excluded region.
@@ -293,6 +328,7 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 | `/{chain}/rpc/best` | One endpoint |
 | `/{chain}/rpc/rank` | Healthy endpoints in order |
 | `/{chain}/rpc/set` | Endpoints from different operators, to compare answers |
+| `/{chain}/rpc/snapshot` | Health, summary, endpoints, ranking and exclusion reasons, all from the same collection |
 | `/{chain}/rpc/endpoints/{id}/history` | Availability and latency percentiles |
 | `/{chain}/rpc/endpoints/{id}/daily` | Day by day series |
 | `/{chain}/report` | Monthly, quarterly or custom report, JSON or CSV (beta) |
@@ -304,7 +340,7 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 | `/metrics`, `/{chain}/metrics` | Prometheus metrics |
 | `/health`, `/scoring`, `/openapi.json` | Service health, method and specification |
 
-For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
+For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `snapshot`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
 
 ### Choosing an endpoint
 
@@ -315,7 +351,8 @@ For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detai
 | `need` | RPC: `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive`<br>EVM: `ws`, `cors`, `tls`, `logs`, `fullhistory` (block 1), `archive` (old state) |
 | `maxLag` | Maximum blocks behind |
 | `minUptime` | Minimum 30 day uptime percentage |
-| `limit`, `size` | Number of results (`rank`, `set`) |
+| `limit`, `size` | Number of results (`limit` in `rank` and `snapshot`, `size` in `set`) |
+| `includeExcluded=true` | Adds the endpoints left out of the RPC `rank` and why. `snapshot` always includes them |
 | `sort=latency` | Order by reliability and latency instead of score |
 
 ```text
@@ -324,6 +361,9 @@ GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/rank?preset=wallet
 
 # Best XRPL EVM endpoint for a relayer, with working logs
 GET https://endpoints-api.cumulo.com.es/v1/xrplevm-mainnet/evm/best?preset=relayer&need=logs
+
+# Everything about Cosmos Hub endpoints in one response
+GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/snapshot
 ```
 
 Rankings reflect the latest check, so keep a fallback endpoint. The API does not proxy requests.
