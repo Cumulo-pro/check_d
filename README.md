@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="check_d: decentralized endpoint monitoring by Cumulo" width="100%">
 
-![Version](https://img.shields.io/badge/version-5.6-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-5.7-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
@@ -21,7 +21,8 @@ What changes in each version of check_d, newest first. Each release adds a new e
 
 | Version | Date | In short |
 |---|---|---|
-| **5.6** (current) | 22 December 2026 | Failure causes, track record and network of each endpoint |
+| **5.7** (current) | 23 December 2026 | Latency and errors of each method |
+| **5.6** | 22 December 2026 | Failure causes, track record and network of each endpoint |
 | **5.5** | 30 November 2026 | EVM JSON-RPC in the API v1 |
 | **5.4** | November 2026 | Score, new RPC measurements and public API v1 |
 | **5.1** | 29 September 2026 | Asia-Pacific region |
@@ -31,6 +32,21 @@ What changes in each version of check_d, newest first. Each release adds a new e
 | **1 to 3** | 2024 and 2025 | First checkers |
 
 <details open>
+<summary><b>Version 5.7 (23 December 2026)</b></summary>
+
+Each endpoint now shows how it performs method by method, not only on a light call. The scoring methods stay at 5.4 (RPC) and `evm-1.0` (EVM).
+
+**➕ Added**
+- Latency and errors of each method over the last 24 hours, by region. RPC: `block`, `block_results`, `validators`, `abci_query` and `tx_search`. EVM: `eth_blockNumber`, `eth_getBlockByNumber`, `eth_call` and `eth_getLogs`.
+- Largest block range that `eth_getLogs` accepts on each EVM endpoint, tried up to 10,000 blocks.
+- 99th percentile of latency (`p99`) by region in the history and in the reports.
+
+**🔼 Improved**
+- Level definitions now say that they always use the balanced profile.
+
+</details>
+
+<details>
 <summary><b>Version 5.6 (22 December 2026)</b></summary>
 
 Each endpoint now explains itself: why it fails, how long it has been stable and in which network it runs. The scoring methods stay at 5.4 (RPC) and `evm-1.0` (EVM).
@@ -235,6 +251,7 @@ Latency is measured from request to valid response, and failed requests record n
 | WebSocket | Connection, first block header, delay and missed blocks | 30 minutes |
 | Browser access | CORS, including the `OPTIONS` preflight | 30 minutes |
 | TLS | Certificate validity and expiry | 1 hour |
+| Each method | Time and errors of `block`, `block_results`, `validators`, `abci_query` and `tx_search` | 30 minutes (`block`, 1 hour) |
 | Integrity | Block hash against the majority at a common height, and chain id | 30 minutes |
 | Application version | Compared with the one most used on the chain | 30 minutes |
 
@@ -251,6 +268,8 @@ Latency is measured from request to valid response, and failed requests record n
 | Block lag | Blocks behind the highest head seen on the chain | 5 minutes |
 | History | Blocks served, old state (a balance at block 2) and block 1 | 5 minutes |
 | Logs | `eth_getLogs` over a small recent range | 5 minutes |
+| Log range | Largest range accepted by `eth_getLogs`: 100, 1,000 or 10,000 blocks | 6 hours |
+| Each method | Time and errors of `eth_blockNumber`, `eth_getBlockByNumber`, `eth_call` and `eth_getLogs` | 30 minutes |
 | WebSocket | Connection, block headers through `eth_subscribe` `newHeads`, delay and missed blocks | 5 minutes |
 | Browser access | CORS, including the `OPTIONS` preflight | 5 minutes |
 | TLS | Certificate validity and expiry | 1 hour |
@@ -306,6 +325,42 @@ The score says how good an endpoint is. These three fields of the API v1 say why
 
 ---
 
+## ⚡ Speed of each method
+
+A node can be quick with a light call and slow when it reads blocks, state or transactions. The `methods` field of the API v1 shows each one apart, for RPC and EVM endpoints. It does not change the score or the order.
+
+| Value | Meaning |
+|---|---|
+| `ok` | Whether the last measurement worked. `false` also when the operator does not offer that method |
+| `ms`, `p95Ms` | Median and 95th percentile over the last 24 hours |
+| `byRegion` | Median from each region |
+| `errorRate`, `samples` | Percentage of failed measurements, and how many were taken |
+| `reason` | Why the last failure happened |
+
+- **Same question for everyone:** every endpoint of a chain is asked for the same block, and the answer is checked.
+- **Only the work of the node:** the time starts with the connection already open, so it is lower than the general latency and the two are not comparable.
+- **Light on operators:** a few requests every 30 minutes, one at a time, that stop at the first rate limit.
+
+On EVM endpoints, `logsRange` adds the largest block range accepted by `eth_getLogs`. With `complete: true` the limit is that range or higher.
+
+---
+
+## ✅ What to check before choosing an endpoint
+
+| Question | Where to look |
+|---|---|
+| Is it fast from where my users are? | `latencyByRegion`, and `p50`, `p95` and `p99` in `history` |
+| Is it fast with the calls I make? | `methods` |
+| Is its data current and correct? | `lagBlocks` and `integrity` |
+| Has it been steady? | `stability`, `availability` and `incidents` |
+| Does it keep the history I need? | `retentionBlocks`, `search`, and `history` and `logsRange` on EVM |
+| Can I use it from a browser or with subscriptions? | `corsPreflight`, `tls` and `wsProbe` |
+| Which one do I use as a fallback? | `set`, which picks different operators, and `hosting` |
+
+Price, support and capacity under load depend on the agreement with each provider. check_d does not run load tests against public endpoints.
+
+---
+
 ## 🤝 Fair measurement
 
 - A checker is not used for an endpoint hosted at the same site, and the response lists the excluded region.
@@ -329,7 +384,7 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 | `/{chain}/rpc/rank` | Healthy endpoints in order |
 | `/{chain}/rpc/set` | Endpoints from different operators, to compare answers |
 | `/{chain}/rpc/snapshot` | Health, summary, endpoints, ranking and exclusion reasons, all from the same collection |
-| `/{chain}/rpc/endpoints/{id}/history` | Availability and latency percentiles |
+| `/{chain}/rpc/endpoints/{id}/history` | Availability and latency percentiles (`p50`, `p95` and `p99`) |
 | `/{chain}/rpc/endpoints/{id}/daily` | Day by day series |
 | `/{chain}/report` | Monthly, quarterly or custom report, JSON or CSV (beta) |
 | `/{chain}/events` | Changes in status, capabilities, versions and chain halts |
