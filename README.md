@@ -7,7 +7,7 @@
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
 
-**[Live dashboards](https://cumulo.pro/services/check_d/)** &nbsp;·&nbsp; **[OpenAPI](https://endpoints-api.cumulo.com.es/v1/openapi.json)** &nbsp;·&nbsp; **[Scoring method](https://endpoints-api.cumulo.com.es/v1/scoring)** &nbsp;·&nbsp; **[Revision history](#-revision-history)**
+**[Live dashboards](https://cumulo.pro/services/check_d/)** &nbsp;·&nbsp; **[OpenAPI](https://endpoints-api.cumulo.com.es/v1/openapi.json)** &nbsp;·&nbsp; **[Scoring method](https://endpoints-api.cumulo.com.es/v1/scoring)** &nbsp;·&nbsp; **[MCP server](#-use-it-from-an-ai-assistant-mcp)** &nbsp;·&nbsp; **[Revision history](#-revision-history)**
 
 </div>
 
@@ -438,6 +438,40 @@ Add one to your own README:
 ```markdown
 ![status](https://endpoints-api.cumulo.com.es/v1/{chain}/rpc/endpoints/{id}/badge.svg?metric=status)
 ```
+
+---
+
+## 🤖 Use it from an AI assistant (MCP)
+
+The check_d MCP server lets assistants such as Claude or ChatGPT answer questions with live check_d data: which RPC to use, why it ranks where it does, and whether a chain is healthy. It is read-only and needs no key.
+
+| | |
+|---|---|
+| URL | `https://mcp.cumulo.com.es/checkd` |
+| Transport | Streamable HTTP, no authentication |
+| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM) and Gnoland, mainnet only |
+| Limit | 60 calls per minute per IP |
+
+| Tool | Answers |
+|---|---|
+| `list_chains` | Which chains and interfaces are covered? |
+| `get_best_endpoint` | Which RPC should I use now, and what are the alternatives? |
+| `get_rpc_ranking` | How do the public RPCs of a chain compare? |
+| `explain_ranking` | Why does an endpoint have that score or position? |
+| `get_chain_health` | Are there healthy RPCs from independent operators on this chain? |
+| `get_quorum_set` | Which RPCs from different operators can I use to cross-check data? |
+
+Add it to Claude Code:
+
+```bash
+claude mcp add --scope user --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
+```
+
+Any other client that supports remote MCP servers connects with the same URL. Then ask, for example:
+
+- "Give me an XRPL EVM RPC for MetaMask."
+- "Why is the first Celestia RPC ranked first?"
+- "Give me three independent Cosmos Hub RPCs to cross-check a block."
 
 ---
 
