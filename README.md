@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="check_d: decentralized endpoint monitoring by Cumulo" width="100%">
+<img src="assets/banner.png" alt="check_d: infrastructure intelligence for public blockchain endpoints, by Cumulo" width="100%">
 
 ![Version](https://img.shields.io/badge/version-5.7-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
@@ -11,7 +11,9 @@
 
 </div>
 
-check_d is Cumulo's independent monitor for public blockchain endpoints. It sends real protocol requests from several regions and shows whether an endpoint answers, how fast, how current its data is, how much history it serves, what can be built with it and how steady it has been. When one fails, it also says why.
+**Infrastructure intelligence for public blockchain endpoints.** Independent measurements from four regions that show how each endpoint performs, why it fails, how reliable it has been and what it depends on. Open method, open API.
+
+check_d is built and operated by Cumulo. It sends real protocol requests to every listed endpoint and also checks how current its data is, how much history it serves and what can be built with it.
 
 ---
 
