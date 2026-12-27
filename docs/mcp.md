@@ -23,7 +23,7 @@ Every client uses the same URL, with no key and no sign-in.
 | Authentication | None |
 | Access | Read-only |
 | Limit | 60 calls per minute per IP |
-| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM) and Gnoland, mainnet only |
+| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet, mainnet only |
 
 check_d monitors more networks in its dashboards and its API. See [Coverage](../README.md#-coverage).
 
@@ -75,7 +75,7 @@ Add the server as a plugin from ChatGPT on the web. Custom MCP servers are not a
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins).
 2. Select **+**, then **Add custom MCP server**.
-3. Enter the name `Cumulo check_d` and this description: `Health and ranking of the public RPC endpoints of Cosmos Hub, Celestia, XRPL EVM and Gnoland`.
+3. Enter the name `Cumulo check_d` and this description: `Health and ranking of the public RPC endpoints of Cosmos Hub, Celestia, XRPL EVM, Gnoland and Starknet`.
 4. Under **Connection**, keep **Server URL** and paste `https://mcp.cumulo.com.es/checkd`.
 5. For authentication, choose **No authentication**.
 6. Select **I understand and want to continue**, then **Create as a plugin**.
@@ -150,7 +150,7 @@ Use the same file with this format, then restart OpenCode. Version 2 also reads 
 Add this line to the `AGENTS.md` file of your project:
 
 ```text
-To choose, compare or check public RPC endpoints of Cosmos Hub, Celestia, XRPL EVM or Gnoland, use the cumulo tools.
+To choose, compare or check public RPC endpoints of Cosmos Hub, Celestia, XRPL EVM, Gnoland or Starknet, use the cumulo tools.
 ```
 
 ## Example questions
@@ -158,6 +158,7 @@ To choose, compare or check public RPC endpoints of Cosmos Hub, Celestia, XRPL E
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Celestia RPC ranked first?"
 - "Is Gnoland healthy, and which RPC do you recommend?"
+- "Which Starknet RPC should I use for a browser wallet?"
 - "Give me a group of Cosmos Hub RPCs from different operators to cross-check data."
 
 If the assistant answers without calling a tool, mention Cumulo check_d in the question. In ChatGPT, select the plugin with `@`.
