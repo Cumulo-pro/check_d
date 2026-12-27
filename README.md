@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="check_d: infrastructure intelligence for public blockchain endpoints, by Cumulo" width="100%">
 
-![Version](https://img.shields.io/badge/version-5.7-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-5.8-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
 ![Checks](https://img.shields.io/badge/checks-every%205%20min-606C37?labelColor=321A0C)
 ![API](https://img.shields.io/badge/API-v1%2C%20no%20key-A86A24?labelColor=321A0C)
@@ -23,7 +23,8 @@ What changes in each version of check_d, newest first. Each release adds a new e
 
 | Version | Date | In short |
 |---|---|---|
-| **5.7** (current) | 23 December 2026 | Latency and errors of each method |
+| **5.8** (current) | 27 December 2026 | Starknet mainnet and MCP server |
+| **5.7** | 23 December 2026 | Latency and errors of each method |
 | **5.6** | 22 December 2026 | Failure causes, track record and network of each endpoint |
 | **5.5** | 30 November 2026 | EVM JSON-RPC in the API v1 |
 | **5.4** | November 2026 | Score, new RPC measurements and public API v1 |
@@ -34,6 +35,22 @@ What changes in each version of check_d, newest first. Each release adds a new e
 | **1 to 3** | 2024 and 2025 | First checkers |
 
 <details open>
+<summary><b>Version 5.8 (27 December 2026)</b></summary>
+
+Starknet joins check_d, with its own checks and score (`starknet-1.0`). The scoring methods of the other interfaces stay at 5.4 (RPC) and `evm-1.0` (EVM).
+
+**➕ Added**
+- Starknet mainnet: public JSON-RPC endpoints checked from four regions every 5 minutes.
+- Block lag, history and old state, `starknet_getEvents`, WebSocket, CORS preflight, chain id, block hash integrity and JSON-RPC specification version.
+- Latency and errors of five Starknet methods, including block traces.
+- Score from 0 to 100, failure causes, track record and network for each Starknet endpoint.
+- Endpoint selection, history, status check, badges and Prometheus metrics for Starknet in the API v1.
+- RPC Scan, Status and Developers pages for Starknet.
+- [MCP server](docs/mcp.md): check_d data from AI assistants such as Claude or ChatGPT, Starknet included.
+
+</details>
+
+<details>
 <summary><b>Version 5.7 (23 December 2026)</b></summary>
 
 Each endpoint now shows how it performs method by method, not only on a light call. The scoring methods stay at 5.4 (RPC) and `evm-1.0` (EVM).
@@ -220,6 +237,7 @@ Independent checkers in the **United States, France, Spain and Asia-Pacific** qu
 | RPC (CometBFT) | `GET /status`, plus the deeper checks below | US, EU, ES, AS | 5 minutes |
 | REST API (Cosmos SDK) | `GET /cosmos/auth/v1beta1/bech32` | US, EU, ES, AS | 5 minutes |
 | EVM JSON-RPC in API v1 (XRPL EVM) | `eth_chainId` and `eth_blockNumber`, plus the deeper checks below | US, EU, ES, AS | 5 minutes |
+| Starknet JSON-RPC in API v1 | `starknet_chainId` and `starknet_blockNumber`, plus the deeper checks below | US, EU, ES, AS | 5 minutes |
 | EVM JSON-RPC, basic check | `eth_blockNumber` | US, EU, ES | 1 hour |
 
 The region codes are `US` (United States), `EU` (France), `ES` (Spain) and `AS` (Asia-Pacific).
@@ -232,13 +250,13 @@ The region codes are `US` (United States), `EU` (France), `ES` (Spain) and `AS` 
 | Not Synced | Answers, but is catching up or its latest block is older |
 | Error | No valid answer |
 
-EVM endpoints in the API v1 use the same three states: Error also covers a wrong chain id, and Not Synced also covers more than 50 blocks behind.
+EVM and Starknet endpoints in the API v1 use the same three states: Error also covers a wrong chain id, and Not Synced also covers more than 50 blocks behind.
 
-RPC endpoints and EVM endpoints in the API v1 take the status reported by the majority of regions. REST API and basic EVM checks report working or not.
+RPC, EVM and Starknet endpoints in the API v1 take the status reported by the majority of regions. REST API and basic EVM checks report working or not.
 
 ### Latency
 
-Latency is measured from request to valid response, and failed requests record none. For RPC, REST API and API v1 EVM endpoints, the global figure averages three zones (North America, Europe and Asia), so the two European regions count once, and a smoothed value reduces the effect of single spikes.
+Latency is measured from request to valid response, and failed requests record none. For RPC, REST API, and API v1 EVM and Starknet endpoints, the global figure averages three zones (North America, Europe and Asia), so the two European regions count once, and a smoothed value reduces the effect of single spikes.
 
 ---
 
@@ -279,11 +297,28 @@ Latency is measured from request to valid response, and failed requests record n
 
 The WebSocket address comes from the endpoint list and is published as `ws_url` only when it delivers block headers.
 
+### Starknet JSON-RPC endpoints
+
+| Measurement | What it tells | Frequency |
+|---|---|---|
+| Status and latency | Whether it answers with the right chain id, and how fast from each region | 5 minutes |
+| Block lag | Blocks behind the highest head seen on the chain | 5 minutes |
+| Events | `starknet_getEvents` over 10 recent blocks | 5 minutes |
+| Integrity | Chain id, and block hash against the majority at a common height | 5 minutes |
+| History | Old state and block 0 | 30 minutes |
+| WebSocket | Connection, block headers through `starknet_subscribeNewHeads`, delay and missed blocks | 30 minutes |
+| Browser access | CORS, including the `OPTIONS` preflight | 30 minutes |
+| Each method | Time and errors of `starknet_blockNumber`, `starknet_call`, `starknet_getEvents`, `starknet_getBlockWithTxHashes` and `starknet_traceBlockTransactions` | 30 minutes |
+| Specification version | Version of the Starknet JSON-RPC specification. Shown as information, it does not score | 30 minutes |
+| TLS | Certificate validity and expiry | 1 hour |
+
+Only endpoints that work without a key are listed.
+
 ---
 
 ## 🏅 Score
 
-Each RPC endpoint, and each EVM endpoint in the API v1, gets a score from 0 to 100. Both share the six perspectives and the levels; the EVM score is versioned apart (`evm-1.0`).
+Each RPC endpoint, and each EVM and Starknet endpoint in the API v1, gets a score from 0 to 100. They share the six perspectives and the levels; the EVM and Starknet scores are versioned apart (`evm-1.0` and `starknet-1.0`).
 
 | Perspective | Question | Balanced | Wallet | Indexer | Backend | Relayer (EVM) |
 |---|---|---|---|---|---|---|
@@ -304,7 +339,7 @@ Each RPC endpoint, and each EVM endpoint in the API v1, gets a score from 0 to 1
 
 - **Availability** covers the last 30 days. Chain halts are not counted against it.
 - **Integrity** adds no points: a different block hash or chain id disqualifies the endpoint.
-- **Profiles:** Wallet requires CORS and a valid certificate. Indexer requires transaction search (`eth_getLogs` on EVM) and enough history. Relayer requires `eth_getLogs`.
+- **Profiles:** Wallet requires CORS and a valid certificate. Indexer requires transaction search (`eth_getLogs` on EVM, `starknet_getEvents` on Starknet) and enough history. Relayer requires `eth_getLogs`.
 - **Coverage:** each score shows how much of it was measured.
 
 The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/v1/scoring), generated by the same code that computes the scores. The weights are an editorial choice by Cumulo, not an industry standard.
@@ -313,7 +348,7 @@ The formulas are published at [/v1/scoring](https://endpoints-api.cumulo.com.es/
 
 ## 🧭 Context for each endpoint
 
-The score says how good an endpoint is. These three fields of the API v1 say why it fails, how it has behaved and where it runs. They apply to RPC and EVM endpoints and do not change the score or the order.
+The score says how good an endpoint is. These three fields of the API v1 say why it fails, how it has behaved and where it runs. They apply to RPC, EVM and Starknet endpoints and do not change the score or the order.
 
 | Field | Question | Content |
 |---|---|---|
@@ -329,7 +364,7 @@ The score says how good an endpoint is. These three fields of the API v1 say why
 
 ## ⚡ Speed of each method
 
-A node can be quick with a light call and slow when it reads blocks, state or transactions. The `methods` field of the API v1 shows each one apart, for RPC and EVM endpoints. It does not change the score or the order.
+A node can be quick with a light call and slow when it reads blocks, state or transactions. The `methods` field of the API v1 shows each one apart, for RPC, EVM and Starknet endpoints. It does not change the score or the order.
 
 | Value | Meaning |
 |---|---|
@@ -355,7 +390,7 @@ On EVM endpoints, `logsRange` adds the largest block range accepted by `eth_getL
 | Is it fast with the calls I make? | `methods` |
 | Is its data current and correct? | `lagBlocks` and `integrity` |
 | Has it been steady? | `stability`, `availability` and `incidents` |
-| Does it keep the history I need? | `retentionBlocks`, `search`, and `history` and `logsRange` on EVM |
+| Does it keep the history I need? | `retentionBlocks`, `search`, `history` on EVM and Starknet, and `logsRange` on EVM |
 | Can I use it from a browser or with subscriptions? | `corsPreflight`, `tls` and `wsProbe` |
 | Which one do I use as a fallback? | `set`, which picks different operators, and `hosting` |
 
@@ -373,7 +408,7 @@ Price, support and capacity under load depend on the agreement with each provide
 
 ## 🔌 Public API v1
 
-Base URL: `https://endpoints-api.cumulo.com.es/v1`. Every chain has RPC routes, and XRPL EVM mainnet and testnet also have EVM JSON-RPC routes.
+Base URL: `https://endpoints-api.cumulo.com.es/v1`. Cosmos chains and Gnoland have RPC routes, XRPL EVM mainnet and testnet also have EVM JSON-RPC routes, and Starknet has its own. `/chains` lists the interfaces of each chain.
 
 No API key, open CORS and about 60 requests per minute per IP (status checks and badges allow more). Beyond the limit the answer is `429` with a `Retry-After` header. Inside v1, fields are only added, never renamed or removed.
 
@@ -399,13 +434,15 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 
 For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `snapshot`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
 
+For `starknet-mainnet`, the same endpoint routes exist with `starknet` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the Starknet data.
+
 ### Choosing an endpoint
 
 | Filter | Values |
 |---|---|
 | `preset` | `balanced` (default), `wallet`, `indexer`, `backend`. EVM also: `relayer` |
 | `region` | `US`, `EU`, `ES`, `AS`. `CA`, used until December 2026, is still accepted and answered as `US` |
-| `need` | RPC: `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive`<br>EVM: `ws`, `cors`, `tls`, `logs`, `fullhistory` (block 1), `archive` (old state) |
+| `need` | RPC: `ws`, `cors`, `tls`, `search`, `events`, `fullhistory`, `archive`<br>EVM: `ws`, `cors`, `tls`, `logs`, `fullhistory` (block 1), `archive` (old state)<br>Starknet: `ws`, `cors`, `tls`, `events`, `fullhistory` (block 0), `archive` (old state) |
 | `maxLag` | Maximum blocks behind |
 | `minUptime` | Minimum 30 day uptime percentage |
 | `limit`, `size` | Number of results (`limit` in `rank` and `snapshot`, `size` in `set`) |
@@ -418,6 +455,9 @@ GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/rank?preset=wallet
 
 # Best XRPL EVM endpoint for a relayer, with working logs
 GET https://endpoints-api.cumulo.com.es/v1/xrplevm-mainnet/evm/best?preset=relayer&need=logs
+
+# Best Starknet endpoint with working events
+GET https://endpoints-api.cumulo.com.es/v1/starknet-mainnet/starknet/best?need=events
 
 # Everything about Cosmos Hub endpoints in one response
 GET https://endpoints-api.cumulo.com.es/v1/cosmos-mainnet/rpc/snapshot
@@ -449,7 +489,7 @@ The check_d MCP server lets assistants such as Claude or ChatGPT answer question
 |---|---|
 | URL | `https://mcp.cumulo.com.es/checkd` |
 | Transport | Streamable HTTP, no authentication |
-| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM) and Gnoland, mainnet only |
+| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet, mainnet only |
 | Limit | 60 calls per minute per IP |
 
 | Tool | Answers |
@@ -467,11 +507,12 @@ Add it to Claude Code:
 claude mcp add --scope user --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
 ```
 
-Any other client that supports remote MCP servers connects with the same URL. Then ask, for example:
+Any other client that supports remote MCP servers connects with the same URL. The [connection guide](docs/mcp.md) has the steps for Claude, ChatGPT, Codex and OpenCode. Then ask, for example:
 
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Celestia RPC ranked first?"
-- "Give me three independent Cosmos Hub RPCs to cross-check a block."
+- "Which Starknet RPC should I use for a browser wallet?"
+- "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 
 ---
 
@@ -511,9 +552,10 @@ Every dashboard and developers page is also gathered in the [check_d portal](htt
 | Dymension mainnet | `dymension-mainnet` | [RPC Scan](https://cumulo.pro/services/dymension/rpcscan) | [API Scan](https://cumulo.pro/services/dymension/apiscan) | [Basic check](https://cumulo.pro/services/dymension/rpc_scan_evm) |
 | Gnoland mainnet | `gnoland-mainnet` | [RPC Scan](https://cumulo.pro/services/gnoland/rpcscan), [Status](https://cumulo.pro/services/gnoland/endpoints-status) | | |
 | Gnoland testnet | `gnoland-testnet` | [RPC Scan](https://cumulo.pro/services/gnoland_testnet/rpcscan), [Status](https://cumulo.pro/services/gnoland_testnet/endpoints-status) | | |
+| Starknet mainnet | `starknet-mainnet` | [RPC Scan](https://cumulo.pro/services/starknet/rpcscan), [Status](https://cumulo.pro/services/starknet/endpoints-status) | | |
 | Monad mainnet and testnet | | | | Basic check |
 
-Which deeper checks apply depends on the chain:
+Which deeper checks apply depends on the chain. Starknet has its [own checks](#starknet-json-rpc-endpoints); for the rest:
 
 | Check | Chains |
 |---|---|
@@ -536,6 +578,7 @@ Endpoint lists are public JSON files. Open a pull request on the file of your ch
 | XRPL EVM | [mainnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_testnet.json) |
 | Dymension | [mainnet](https://github.com/Cumulo-pro/Cumulo-Front-Chain/blob/main/Dymension/data/validators.json) |
 | Gnoland | [mainnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_testnet.json) |
+| Starknet | [mainnet](https://github.com/Cumulo-pro/starknet_tools/blob/main/data/validators.json) |
 | Monad | [mainnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_mainnet_monad.json), [testnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_testnet_monad.json) |
 
 ```json
@@ -549,7 +592,7 @@ Endpoint lists are public JSON files. Open a pull request on the file of your ch
 }
 ```
 
-Fill in only the fields you offer (`evm_ws` is used for XRPL EVM). Changes are picked up in the following check cycles.
+Fill in only the fields you offer (`evm_ws` is used for XRPL EVM). On Starknet use `rpc` for the JSON-RPC address and `websocket` for the WebSocket. Changes are picked up in the following check cycles.
 
 ---
 
@@ -557,12 +600,12 @@ Fill in only the fields you offer (`evm_ws` is used for XRPL EVM). Changes are p
 
 | Symptom | What to check |
 |---|---|
-| Works in a browser but shows Error | Blocked data centre addresses (403), rate limits or answers slower than 8 seconds. Test `GET {rpc}/status` |
+| Works in a browser but shows Error | Blocked data centre addresses (403), rate limits or answers slower than 8 seconds. Test `GET {rpc}/status`, or `starknet_chainId` on Starknet |
 | REST API shows Error | `/cosmos/auth/v1beta1/bech32` must be exposed |
 | CORS shown as not enabled or failing | `Access-Control-Allow-Origin` must be `*` or `https://cumulo.pro`. Browser access also needs the `OPTIONS` preflight to pass |
 | A chain list is empty or shows "Config Error" | The JSON file of the chain has a syntax error |
 | New endpoint shows Insufficient data | Normal during the first 3 days |
-| An EVM endpoint has no `ws_url` | Add `evm_ws` to the list. The WebSocket must deliver block headers |
+| An EVM or Starknet endpoint has no `ws_url` | Add `evm_ws` (EVM) or `websocket` (Starknet) to the list. The WebSocket must deliver block headers |
 
 ---
 
