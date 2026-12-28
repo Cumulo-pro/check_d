@@ -1,10 +1,11 @@
 # Connect the check_d MCP server
 
-The check_d MCP server lets AI assistants answer questions with live check_d data: which public RPC to use, why it ranks where it does and whether a chain is healthy. This guide shows how to connect it to Claude, ChatGPT, Codex and OpenCode.
+The check_d MCP server lets AI assistants answer questions with live check_d data: which public RPC to use, why it ranks where it does and whether a chain is healthy. This guide shows how to connect it to VS Code, GitHub Copilot, Claude, ChatGPT, Codex and OpenCode.
 
 Menus and commands last reviewed: 23 December 2026.
 
 - [Connection details](#connection-details)
+- [VS Code and GitHub Copilot](#vs-code-and-github-copilot)
 - [Claude](#claude)
 - [ChatGPT](#chatgpt)
 - [Codex](#codex)
@@ -28,6 +29,32 @@ Every client uses the same URL, with no key and no sign-in.
 check_d monitors more networks in its dashboards and its API. See [Coverage](../README.md#-coverage).
 
 Use the URL exactly as shown, without adding `/mcp`. To check that the service is up, open [checkd/healthz](https://mcp.cumulo.com.es/checkd/healthz), which answers `{"status":"ok"}`.
+
+## VS Code and GitHub Copilot
+
+Use the button, or add it by hand.
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_server-606C37?labelColor=321A0C)](https://insiders.vscode.dev/redirect/mcp/install?name=cumulo-checkd&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.cumulo.com.es%2Fcheckd%22%7D)
+
+To share it with a team, save this as `.mcp.json` in the root of the repository:
+
+```json
+{
+  "mcpServers": {
+    "cumulo-checkd": {
+      "type": "http",
+      "url": "https://mcp.cumulo.com.es/checkd",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+### GitHub Copilot CLI
+
+```bash
+copilot mcp add --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
+```
 
 ## Claude
 

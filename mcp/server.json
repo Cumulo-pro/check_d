@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "es.com.cumulo/checkd",
+  "title": "Cumulo check_d: public RPC intelligence",
+  "description": "Best public RPCs, ranking and chain health for Cosmos Hub, Celestia, XRPL EVM, Gno.land, Starknet",
+  "version": "0.7.3",
+  "websiteUrl": "https://github.com/Cumulo-pro/check_d/blob/main/docs/mcp.md",
+  "repository": {
+    "url": "https://github.com/Cumulo-pro/check_d",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "icons": [
+    {
+      "src": "https://cumulo.pro/fav-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "128x128"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.cumulo.com.es/checkd"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "tags": [
+        "blockchain",
+        "rpc",
+        "monitoring",
+        "cosmos",
+        "celestia",
+        "xrpl-evm",
+        "gnoland",
+        "starknet"
+      ]
+    }
+  }
+}
