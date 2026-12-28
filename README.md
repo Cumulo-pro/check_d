@@ -507,7 +507,9 @@ Add it to Claude Code:
 claude mcp add --scope user --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
 ```
 
-Any other client that supports remote MCP servers connects with the same URL. The [connection guide](docs/mcp.md) has the steps for Claude, ChatGPT, Codex and OpenCode. Then ask, for example:
+Or install it in VS Code:
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_server-606C37?labelColor=321A0C)](https://insiders.vscode.dev/redirect/mcp/install?name=cumulo-checkd&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.cumulo.com.es%2Fcheckd%22%7D)
+Any other client that supports remote MCP servers connects with the same URL. The [connection guide](docs/mcp.md) has the steps for VS Code, GitHub Copilot, Claude, ChatGPT, Codex and OpenCode. The [MCP folder](mcp/README.md) has a real answer, the limitations, the [privacy policy](mcp/PRIVACY.md) and the [security policy](mcp/SECURITY.md). Then ask, for example:
 
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Celestia RPC ranked first?"
