@@ -18,7 +18,7 @@ Your assistant sends the name of a tool and its parameters, such as the chain or
 |---|---|---|
 | Daily totals of calls by tool, chain, result and client program, and the number of different clients | Measure the use of the service | Kept without a fixed limit. They contain no IP address |
 | A code calculated from the IP address with a random key, and the days on which it called a tool | Count different clients | One week. Each Monday (UTC) the key and the codes are replaced, and one week cannot be linked to the next |
-| Web server access logs: IP address, time, requested address, result and client program | Operation, security and abuse prevention | Until removed by the log rotation of the server |
+| Web server access logs: IP address, time, requested address, result and client program | Operation, security and abuse prevention | About 15 days. Logs rotate daily and older files are deleted |
 
 The tool parameters are not stored as sent. Only a known chain and interface are counted.
 
