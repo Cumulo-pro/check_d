@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="check_d: infrastructure intelligence for public blockchain endpoints, by Cumulo" width="100%">
+<img src="assets/banner.png" alt="Check_d: infrastructure intelligence for public blockchain endpoints, by Cumulo" width="100%">
 
 ![Version](https://img.shields.io/badge/version-5.8-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
@@ -13,13 +13,13 @@
 
 **Infrastructure intelligence for public blockchain endpoints.** Independent measurements from four regions that show how each endpoint performs, why it fails, how reliable it has been and what it depends on. Open method, open API.
 
-check_d is built and operated by Cumulo. It sends real protocol requests to every listed endpoint and also checks how current its data is, how much history it serves and what can be built with it.
+Check_d is built and operated by Cumulo. It sends real protocol requests to every listed endpoint and also checks how current its data is, how much history it serves and what can be built with it.
 
 ---
 
 ## 🕓 Revision history
 
-What changes in each version of check_d, newest first. Each release adds a new entry.
+What changes in each version of Check_d, newest first. Each release adds a new entry.
 
 | Version | Date | In short |
 |---|---|---|
@@ -37,7 +37,7 @@ What changes in each version of check_d, newest first. Each release adds a new e
 <details open>
 <summary><b>Version 5.8 (27 December 2026)</b></summary>
 
-Starknet joins check_d, with its own checks and score (`starknet-1.0`). The scoring methods of the other interfaces stay at 5.4 (RPC) and `evm-1.0` (EVM).
+Starknet joins Check_d, with its own checks and score (`starknet-1.0`). The scoring methods of the other interfaces stay at 5.4 (RPC) and `evm-1.0` (EVM).
 
 **➕ Added**
 - Starknet mainnet: public JSON-RPC endpoints checked from four regions every 5 minutes.
@@ -46,7 +46,7 @@ Starknet joins check_d, with its own checks and score (`starknet-1.0`). The scor
 - Score from 0 to 100, failure causes, track record and network for each Starknet endpoint.
 - Endpoint selection, history, status check, badges and Prometheus metrics for Starknet in the API v1.
 - RPC Scan, Status and Developers pages for Starknet.
-- [MCP server](docs/mcp.md): check_d data from AI assistants such as Claude or ChatGPT, Starknet included.
+- [MCP server](docs/mcp.md): Check_d data from AI assistants such as Claude or ChatGPT, Starknet included.
 
 </details>
 
@@ -394,7 +394,7 @@ On EVM endpoints, `logsRange` adds the largest block range accepted by `eth_getL
 | Can I use it from a browser or with subscriptions? | `corsPreflight`, `tls` and `wsProbe` |
 | Which one do I use as a fallback? | `set`, which picks different operators, and `hosting` |
 
-Price, support and capacity under load depend on the agreement with each provider. check_d does not run load tests against public endpoints.
+Price, support and capacity under load depend on the agreement with each provider. Check_d does not run load tests against public endpoints.
 
 ---
 
@@ -483,7 +483,7 @@ Add one to your own README:
 
 ## 🤖 Use it from an AI assistant (MCP)
 
-The check_d MCP server lets assistants such as Claude or ChatGPT answer questions with live check_d data: which RPC to use, why it ranks where it does, and whether a chain is healthy. It is read-only and needs no key.
+The Check_d MCP server lets assistants such as Claude or ChatGPT answer questions with live Check_d data: which RPC to use, why it ranks where it does, and whether a chain is healthy. It is read-only and needs no key.
 
 | | |
 |---|---|
@@ -543,7 +543,7 @@ Full results of each checker:
 
 ## 📍 Coverage
 
-Every dashboard and developers page is also gathered in the [check_d portal](https://cumulo.pro/services/check_d/).
+Every dashboard and developers page is also gathered in the [Check_d portal](https://cumulo.pro/services/check_d/).
 
 | Chain | v1 chain id | RPC | REST API | EVM JSON-RPC |
 |---|---|---|---|---|
