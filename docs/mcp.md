@@ -1,14 +1,17 @@
 # Connect the check_d MCP server
 
-The check_d MCP server lets AI assistants answer questions with live check_d data: which public RPC to use, why it ranks where it does and whether a chain is healthy. This guide shows how to connect it to VS Code, GitHub Copilot, Claude, ChatGPT, Codex and OpenCode.
+The check_d MCP server lets AI assistants answer questions with live check_d data: which public RPC to use, why it ranks where it does and whether a chain is healthy. This guide shows how to connect it to VS Code, GitHub Copilot, Cursor, Windsurf, Claude, ChatGPT, Codex, Gemini CLI and OpenCode.
 
-Menus and commands last reviewed: 23 December 2026.
+Menus and commands last reviewed: 23 December 2026. Cursor, Windsurf and Gemini CLI: 29 December 2026.
 
 - [Connection details](#connection-details)
 - [VS Code and GitHub Copilot](#vs-code-and-github-copilot)
+- [Cursor (now Grok Build)](#cursor-now-grok-build)
+- [Windsurf (now Devin Desktop)](#windsurf-now-devin-desktop)
 - [Claude](#claude)
 - [ChatGPT](#chatgpt)
 - [Codex](#codex)
+- [Gemini CLI and Antigravity](#gemini-cli-and-antigravity)
 - [OpenCode](#opencode)
 - [Example questions](#example-questions)
 - [Troubleshooting](#troubleshooting)
@@ -55,6 +58,58 @@ To share it with a team, save this as `.mcp.json` in the root of the repository:
 ```bash
 copilot mcp add --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
 ```
+
+## Cursor (now Grok Build)
+
+Cursor was renamed Grok Build in November 2026. The desktop app still reads the same files.
+
+Add this to `~/.cursor/mcp.json` for all projects, or to `.cursor/mcp.json` in the root of one project:
+
+```json
+{
+  "mcpServers": {
+    "cumulo-checkd": {
+      "url": "https://mcp.cumulo.com.es/checkd"
+    }
+  }
+}
+```
+
+If the file already exists, add only the `cumulo-checkd` entry. Then open **Customize** in the sidebar and make sure the server is on.
+
+In the Grok Build terminal app:
+
+```bash
+grok mcp add cumulo-checkd https://mcp.cumulo.com.es/checkd
+grok mcp doctor
+```
+
+The second command should show the server as healthy, with 6 tools.
+
+## Windsurf (now Devin Desktop)
+
+Windsurf was renamed Devin Desktop in June 2026. Add this to `~/.config/devin/mcp_config.json`, or to `%APPDATA%\devin\mcp_config.json` on Windows:
+
+```json
+{
+  "mcpServers": {
+    "cumulo-checkd": {
+      "url": "https://mcp.cumulo.com.es/checkd"
+    }
+  }
+}
+```
+
+If the file already exists, add only the `cumulo-checkd` entry. Then open **Customize > MCPs** and refresh the list.
+
+In Devin CLI, which uses the same file:
+
+```bash
+devin mcp add -s user cumulo-checkd https://mcp.cumulo.com.es/checkd
+devin mcp list
+```
+
+If you still use a version named Windsurf, the file is `~/.codeium/windsurf/mcp_config.json` and the field is `serverUrl` instead of `url`.
 
 ## Claude
 
@@ -123,6 +178,38 @@ codex mcp list
 The list should show `cumulo-checkd` as enabled. `Unsupported` in the `Auth` column is expected, because the server has no sign-in.
 
 Codex CLI, its IDE extension and the ChatGPT desktop app share this configuration. ChatGPT on the web does not use it and needs the plugin described above.
+
+## Gemini CLI and Antigravity
+
+### Gemini CLI
+
+```bash
+gemini mcp add --scope user --transport http cumulo-checkd https://mcp.cumulo.com.es/checkd
+gemini mcp list
+```
+
+The list should show `cumulo-checkd` as connected. If it shows `Disabled`, the current folder is not trusted: open Gemini CLI in it, trust the folder and run the list again.
+
+### Antigravity
+
+Google has replaced Gemini CLI with Antigravity CLI for free and Google One accounts. Its command is:
+
+```bash
+agy mcp add cumulo-checkd https://mcp.cumulo.com.es/checkd
+agy mcp list
+```
+
+To configure it by hand, add this to `~/.gemini/config/mcp_config.json`, which the Antigravity app also uses:
+
+```json
+{
+  "mcpServers": {
+    "cumulo-checkd": {
+      "serverUrl": "https://mcp.cumulo.com.es/checkd"
+    }
+  }
+}
+```
 
 ## OpenCode
 
