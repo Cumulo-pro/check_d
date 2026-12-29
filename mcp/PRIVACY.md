@@ -2,7 +2,7 @@
 
 Applies to the check_d MCP server at `https://mcp.cumulo.com.es/checkd`, operated by Cumulo Pro LLC ("Cumulo").
 
-Last updated: 28 December 2026.
+Last updated: 29 December 2026.
 
 ## In short
 
@@ -20,7 +20,7 @@ Your assistant sends the name of a tool and its parameters, such as the chain or
 | A code calculated from the IP address with a random key, and the days on which it called a tool | Count different clients | One week. Each Monday (UTC) the key and the codes are replaced, and one week cannot be linked to the next |
 | Web server access logs: IP address, time, requested address, result and client program | Operation, security and abuse prevention | About 15 days. Logs rotate daily and older files are deleted |
 
-The tool parameters are not stored as sent. Only a known chain and interface are counted.
+The tool parameters are not stored as sent. Only a known chain and interface are counted. When the chain is not covered, it is counted by name only if it is on a fixed list of known networks. Any other text is counted as "other" and is not kept.
 
 The totals of the last 90 days are public at [checkd/usage](https://mcp.cumulo.com.es/checkd/usage).
 
