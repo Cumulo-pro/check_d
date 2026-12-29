@@ -133,7 +133,8 @@ The server is read-only and asks for no wallet, key or account. See the [securit
 
 | Version | Date | In short |
 |---|---|---|
-| **0.7.3** (current) | 28 December 2026 | Registry entry with repository, icon size and tags. The service does not change and still reports 0.7.2 |
+| **0.7.4** (current) | 29 December 2026 | The public usage totals name the networks asked for that are not covered |
+| 0.7.3 | 28 December 2026 | Registry entry with repository, icon size and tags. Registry entry only, no change in the service |
 | 0.7.2 | 28 December 2026 | Public usage totals |
 | 0.7.0 | 26 December 2026 | Starknet mainnet |
 
