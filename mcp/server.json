@@ -3,7 +3,7 @@
   "name": "es.com.cumulo/checkd",
   "title": "Cumulo check_d: public RPC intelligence",
   "description": "Best public RPCs, ranking and chain health for Cosmos Hub, Celestia, XRPL EVM, Gno.land, Starknet",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "websiteUrl": "https://github.com/Cumulo-pro/check_d/blob/main/docs/mcp.md",
   "repository": {
     "url": "https://github.com/Cumulo-pro/check_d",
@@ -35,7 +35,8 @@
         "celestia",
         "xrpl-evm",
         "gnoland",
-        "starknet"
+        "starknet",
+        "testnet"
       ]
     }
   }

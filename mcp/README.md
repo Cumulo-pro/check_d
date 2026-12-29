@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="check_d MCP: ask which public RPC to use and get a measured answer" width="100%">
 
-![Version](https://img.shields.io/badge/version-0.7.3-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-0.8.0-FFA500?labelColor=321A0C)
 ![Transport](https://img.shields.io/badge/transport-Streamable_HTTP-606C37?labelColor=321A0C)
 ![Access](https://img.shields.io/badge/access-read--only-606C37?labelColor=321A0C)
 ![Sign-in](https://img.shields.io/badge/sign--in-none-A86A24?labelColor=321A0C)
@@ -18,7 +18,7 @@
 | **URL** | `https://mcp.cumulo.com.es/checkd` |
 | **Transport** | Streamable HTTP |
 | **Authentication** | None |
-| **Chains** | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet, mainnet only |
+| **Chains** | Mainnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet. Testnets of the first four |
 | **Limit** | 60 calls per minute per IP |
 | **Official MCP Registry** | `es.com.cumulo/checkd` |
 
@@ -74,6 +74,7 @@ Any client that supports remote MCP servers connects with the same URL. The [con
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Cosmos Hub RPC ranked first?"
 - "Is Gnoland healthy right now?"
+- "Which Celestia testnet RPC should I use?"
 - "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 
 Text returned by `get_best_endpoint` for Celestia on 28 December 2026 (live data, so your answer will differ):
@@ -118,7 +119,8 @@ The [scoring method](https://endpoints-api.cumulo.com.es/v1/scoring) is public. 
 
 - An answer describes an endpoint at its last check. It does not certify the data you read from it afterwards. For high stakes, use `get_quorum_set` and compare several sources from your own network.
 - Different operators can share the same network provider. The answer warns when the observed network is the same.
-- Mainnet only. REST, gRPC and the Celestia Node API are not measured by this server.
+- A testnet can be reset and change its chain id. Until the server is updated, it then returns an error instead of an endpoint.
+- REST, gRPC and the Celestia Node API are not measured by this server.
 - It gives no price, trading or investment data, and it never signs or sends transactions.
 
 ---
@@ -133,7 +135,8 @@ The server is read-only and asks for no wallet, key or account. See the [securit
 
 | Version | Date | In short |
 |---|---|---|
-| **0.7.4** (current) | 29 December 2026 | The public usage totals name the networks asked for that are not covered |
+| **0.8.0** (current) | 29 December 2026 | Testnets of Cosmos Hub, Celestia, XRPL EVM and Gnoland |
+| 0.7.4 | 29 December 2026 | The public usage totals name the networks asked for that are not covered |
 | 0.7.3 | 28 December 2026 | Registry entry with repository, icon size and tags. Registry entry only, no change in the service |
 | 0.7.2 | 28 December 2026 | Public usage totals |
 | 0.7.0 | 26 December 2026 | Starknet mainnet |
