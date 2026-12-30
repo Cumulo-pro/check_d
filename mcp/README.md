@@ -2,7 +2,7 @@
 
 <img src="assets/banner.png" alt="Check_d MCP: endpoint and chain verification for AI assistants" width="100%">
 
-![Version](https://img.shields.io/badge/version-0.8.0-FFA500?labelColor=321A0C)
+![Version](https://img.shields.io/badge/version-0.8.1-FFA500?labelColor=321A0C)
 ![Transport](https://img.shields.io/badge/transport-Streamable_HTTP-606C37?labelColor=321A0C)
 ![Access](https://img.shields.io/badge/access-read--only-606C37?labelColor=321A0C)
 ![Sign-in](https://img.shields.io/badge/sign--in-none-A86A24?labelColor=321A0C)
@@ -20,7 +20,7 @@ This is a hosted, read-only MCP server with live data from [Check_d](../README.m
 | **URL** | `https://mcp.cumulo.com.es/checkd` |
 | **Transport** | Streamable HTTP |
 | **Authentication** | None |
-| **Chains** | Mainnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet. Testnets of the first four |
+| **Chains** | Mainnets and testnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet |
 | **Limit** | 60 calls per minute per IP |
 | **Official MCP Registry** | `es.com.cumulo/checkd` |
 
@@ -138,7 +138,8 @@ The server is read-only and asks for no wallet, key or account. See the [securit
 
 | Version | Date | In short |
 |---|---|---|
-| **0.8.0** (current) | 29 December 2026 | Testnets of Cosmos Hub, Celestia, XRPL EVM and Gnoland |
+| **0.8.1** (current) | 30 December 2026 | Starknet testnet (Sepolia) |
+| 0.8.0 | 29 December 2026 | Testnets of Cosmos Hub, Celestia, XRPL EVM and Gnoland |
 | 0.7.4 | 29 December 2026 | The public usage totals name the networks asked for that are not covered |
 | 0.7.3 | 28 December 2026 | Registry entry with repository, icon size and tags. Registry entry only, no change in the service |
 | 0.7.2 | 28 December 2026 | Public usage totals |
