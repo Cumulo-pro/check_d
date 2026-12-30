@@ -521,7 +521,7 @@ The Check_d MCP server lets assistants such as Claude or ChatGPT answer with liv
 |---|---|
 | URL | `https://mcp.cumulo.com.es/checkd` |
 | Transport | Streamable HTTP, no authentication |
-| Chains | Mainnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet. Testnets of the first four |
+| Chains | Mainnets and testnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet |
 | Limit | 60 calls per minute per IP |
 
 | Tool | Answers |
