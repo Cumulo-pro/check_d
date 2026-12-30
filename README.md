@@ -440,7 +440,7 @@ Price, support and capacity under load depend on the agreement with each provide
 
 ## 🔌 Public API v1
 
-Base URL: `https://endpoints-api.cumulo.com.es/v1`. Cosmos chains and Gnoland have RPC routes, XRPL EVM mainnet and testnet also have EVM JSON-RPC routes, and Starknet has its own. `/chains` lists the interfaces of each chain.
+Base URL: `https://endpoints-api.cumulo.com.es/v1`. Cosmos chains and Gnoland have RPC routes, XRPL EVM mainnet and testnet also have EVM JSON-RPC routes, and Starknet mainnet and testnet have their own. `/chains` lists the interfaces of each chain.
 
 No API key, open CORS and about 60 requests per minute per IP (status checks and badges allow more). Beyond the limit the answer is `429` with a `Retry-After` header. Inside v1, fields are only added, never renamed or removed.
 
@@ -466,7 +466,7 @@ No API key, open CORS and about 60 requests per minute per IP (status checks and
 
 For `xrplevm-mainnet` and `xrplevm-testnet`, the endpoint routes (list and detail, `best`, `rank`, `set`, `snapshot`, `history`, `daily`, `status` and `badge.svg`) also exist with `evm` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the EVM data. Reports, events, incidents and upgrades cover RPC endpoints.
 
-For `starknet-mainnet`, the same endpoint routes exist with `starknet` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the Starknet data.
+For `starknet-mainnet` and `starknet-testnet`, the same endpoint routes exist with `starknet` in place of `rpc`. `/chains`, `summary`, `metrics` and `/scoring` include the Starknet data.
 
 ### Choosing an endpoint
 
@@ -590,6 +590,7 @@ Every dashboard and developers page is also gathered in the [Check_d portal](htt
 | Gnoland mainnet | `gnoland-mainnet` | [RPC Scan](https://cumulo.pro/services/gnoland/rpcscan), [Status](https://cumulo.pro/services/gnoland/endpoints-status) | | |
 | Gnoland testnet | `gnoland-testnet` | [RPC Scan](https://cumulo.pro/services/gnoland_testnet/rpcscan), [Status](https://cumulo.pro/services/gnoland_testnet/endpoints-status) | | |
 | Starknet mainnet | `starknet-mainnet` | [RPC Scan](https://cumulo.pro/services/starknet/rpcscan), [Status](https://cumulo.pro/services/starknet/endpoints-status) | | |
+| Starknet testnet (Sepolia) | `starknet-testnet` | [RPC Scan](https://cumulo.pro/services/starknet_testnet/rpcscan), [Status](https://cumulo.pro/services/starknet_testnet/endpoints-status) | | |
 | Monad mainnet and testnet | | | | Basic check |
 
 Which deeper checks apply depends on the chain. Starknet has its [own checks](#starknet-json-rpc-endpoints); for the rest:
@@ -615,7 +616,7 @@ Endpoint lists are public JSON files. Open a pull request on the file of your ch
 | XRPL EVM | [mainnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/xrplevmTools/blob/main/data/validators_testnet.json) |
 | Dymension | [mainnet](https://github.com/Cumulo-pro/Cumulo-Front-Chain/blob/main/Dymension/data/validators.json) |
 | Gnoland | [mainnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_mainnet.json), [testnet](https://github.com/Cumulo-pro/cumulo-gnoland-infra/blob/main/data/validators_testnet.json) |
-| Starknet | [mainnet](https://github.com/Cumulo-pro/starknet_tools/blob/main/data/validators.json) |
+| Starknet | [mainnet](https://github.com/Cumulo-pro/starknet_tools/blob/main/data/validators.json), [testnet](https://github.com/Cumulo-pro/starknet_tools/blob/main/data/validators_testnet.json) |
 | Monad | [mainnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_mainnet_monad.json), [testnet](https://github.com/Cumulo-pro/cumulo-monad-infra/blob/main/data/validators_testnet_monad.json) |
 
 ```json
