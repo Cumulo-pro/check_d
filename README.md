@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Check_d: infrastructure intelligence for public blockchain endpoints, by Cumulo" width="100%">
+<img src="assets/banner.png" alt="Check_d: intelligent chain verification, by Cumulo" width="100%">
 
 ![Version](https://img.shields.io/badge/version-5.8-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
@@ -11,9 +11,29 @@
 
 </div>
 
-**Infrastructure intelligence for public blockchain endpoints.** Independent measurements from four regions that show how each endpoint performs, why it fails, how reliable it has been and what it depends on. Open method, open API.
+**Intelligent chain verification.** Check_d checks blockchains from the outside: whether each chain is moving, whether its public infrastructure serves the same chain, and which sources deserve your trust. Every verdict comes with its evidence, measured from four regions with an open method.
 
-Check_d is built and operated by Cumulo. It sends real protocol requests to every listed endpoint and also checks how current its data is, how much history it serves and what can be built with it.
+People read it in the dashboards, software in the open API, and AI assistants through the MCP server. Check_d is built and operated by Cumulo.
+
+---
+
+## 🛡️ What Check_d verifies
+
+| Question | How it is verified | Where to read it |
+|---|---|---|
+| Is the chain moving? | Chain halts, detected when most of the endpoints that answer stop advancing | `halt` in `/{chain}/summary` |
+| Does everyone serve the same chain? | Chain id, and block hash at a common height against the majority, from each region | `network` and `integrity` of each endpoint |
+| Has a source ever diverged? | Log of confirmed changes in block hash or chain id, on RPC endpoints since November 2026 | `/{chain}/events?type=integrity` |
+| Is the data current? | Distance from each endpoint to the head of the chain | `lagBlocks` |
+| Is it the endpoint or the whole chain? | Incidents on RPC endpoints are marked when they start during a chain halt | `duringChainHalt` in `/{chain}/incidents` |
+| Can this source be trusted over time? | Days without incidents, downtime and the cause of the last failure | `stability` and `failure` |
+| Who can confirm an answer? | Sets of endpoints from different operators, and the network where each one is seen | `set` and `hosting` |
+
+An endpoint that serves a different block hash or chain id is disqualified, however fast it is.
+
+**What a verdict means:** agreement between independent observations, not a cryptographic proof. It describes each source at its last check. For high stakes, compare several sources yourself with `set`, or run your own node.
+
+Which checks apply depends on the chain and the interface. See [Coverage](#-coverage).
 
 ---
 
@@ -358,7 +378,7 @@ The score says how good an endpoint is. These three fields of the API v1 say why
 
 - **Causes:** `dns`, `connection`, `timeout`, `tls`, `http_5xx`, `http_blocked`, `http_other`, `invalid_response`, `rpc_error`, `wrong_chain`, `stale`, `syncing` and `unknown`.
 - **Windows:** each one says whether it is `complete`, so a recent endpoint is not mistaken for a proven one.
-- **Networks:** useful to choose a fallback on a different provider. Behind a proxy, the network shown is the one of the proxy. IP addresses are not published. Autonomous system data comes from Team Cymru.
+- **Networks:** useful to choose a fallback on a different provider. Behind a proxy, the network shown is the one of the proxy. The `hosting` field does not include IP addresses. Autonomous system data comes from Team Cymru.
 
 ---
 
@@ -483,13 +503,13 @@ Add one to your own README:
 
 ## 🤖 Use it from an AI assistant (MCP)
 
-The Check_d MCP server lets assistants such as Claude or ChatGPT answer questions with live Check_d data: which RPC to use, why it ranks where it does, and whether a chain is healthy. It is read-only and needs no key.
+The Check_d MCP server brings chain verification to assistants such as Claude or ChatGPT. They answer with live Check_d data: whether a chain is healthy, which RPC to use and why, and which operators can confirm a block. It is read-only and needs no key.
 
 | | |
 |---|---|
 | URL | `https://mcp.cumulo.com.es/checkd` |
 | Transport | Streamable HTTP, no authentication |
-| Chains | Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet, mainnet only |
+| Chains | Mainnets of Cosmos Hub, Celestia, XRPL EVM (CometBFT and EVM), Gnoland and Starknet. Testnets of the first four |
 | Limit | 60 calls per minute per IP |
 
 | Tool | Answers |
@@ -511,8 +531,9 @@ Or install it in VS Code:
 
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_server-606C37?labelColor=321A0C)](https://insiders.vscode.dev/redirect/mcp/install?name=cumulo-checkd&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.cumulo.com.es%2Fcheckd%22%7D)
 
-Any other client that supports remote MCP servers connects with the same URL. The [connection guide](docs/mcp.md) has the steps for VS Code, GitHub Copilot, Claude, ChatGPT, Codex and OpenCode. The [MCP folder](mcp/README.md) has a real answer, the limitations, the [privacy policy](mcp/PRIVACY.md) and the [security policy](mcp/SECURITY.md). Then ask, for example:
+Any other client that supports remote MCP servers connects with the same URL. The [connection guide](docs/mcp.md) has the steps for VS Code, GitHub Copilot, Cursor, Windsurf, Claude, ChatGPT, Codex, Gemini CLI and OpenCode. The [MCP folder](mcp/README.md) has a real answer, the limitations, the [privacy policy](mcp/PRIVACY.md) and the [security policy](mcp/SECURITY.md). Then ask, for example:
 
+- "Is Celestia healthy right now?"
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Celestia RPC ranked first?"
 - "Which Starknet RPC should I use for a browser wallet?"

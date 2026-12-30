@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="check_d MCP: ask which public RPC to use and get a measured answer" width="100%">
+<img src="assets/banner.png" alt="Check_d MCP: chain verification for AI assistants" width="100%">
 
 ![Version](https://img.shields.io/badge/version-0.8.0-FFA500?labelColor=321A0C)
 ![Transport](https://img.shields.io/badge/transport-Streamable_HTTP-606C37?labelColor=321A0C)
@@ -11,7 +11,9 @@
 
 </div>
 
-**Ask your AI assistant which public blockchain RPC to use, and get a measured answer.** This is a hosted, read-only MCP server with live data from [check_d](../README.md), which measures public RPC endpoints from four regions: the United States, France, Spain and Asia-Pacific. It is free and needs no key, account or installation.
+**Chain verification for AI assistants.** Your assistant can check whether a chain is healthy, which public RPC to rely on and which operators can confirm a block, and show the evidence behind each answer.
+
+This is a hosted, read-only MCP server with live data from [Check_d](../README.md), which verifies public blockchain infrastructure from four regions: the United States, France, Spain and Asia-Pacific. It is free and needs no key, account or installation.
 
 | | |
 |---|---|
@@ -64,18 +66,18 @@ codex mcp add cumulo-checkd --url https://mcp.cumulo.com.es/checkd
 
 ### Other clients
 
-Any client that supports remote MCP servers connects with the same URL. The [connection guide](../docs/mcp.md) has the steps for Claude on the web, ChatGPT and OpenCode, with troubleshooting.
+Any client that supports remote MCP servers connects with the same URL. The [connection guide](../docs/mcp.md) has the steps for Cursor, Windsurf, Claude on the web, ChatGPT, Gemini CLI and OpenCode, with troubleshooting.
 
 ---
 
 ## 💬 Try it
 
+- "Is Celestia healthy right now?"
+- "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 - "Which Celestia RPC should I use?"
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Cosmos Hub RPC ranked first?"
-- "Is Gnoland healthy right now?"
 - "Which Celestia testnet RPC should I use?"
-- "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 
 Text returned by `get_best_endpoint` for Celestia on 28 December 2026 (live data, so your answer will differ):
 
@@ -92,11 +94,11 @@ Cumulo certifies the source at its last check, not the data read from it afterwa
 
 | Tool | Answers |
 |---|---|
+| `get_chain_health` | Is the public RPC layer of this chain healthy? |
+| `get_quorum_set` | Which RPCs from different operators can I use to cross-check data, and how? |
 | `get_best_endpoint` | Which RPC should I use now, and what are the alternatives? |
 | `get_rpc_ranking` | How do the public RPCs of a chain compare? |
 | `explain_ranking` | Why does an endpoint have that score or position? |
-| `get_chain_health` | Is the public RPC layer of this chain healthy? |
-| `get_quorum_set` | Which RPCs from different operators can I use to cross-check data? |
 | `list_chains` | Which chains and interfaces are covered? |
 
 All six are marked read-only. Answers come as structured data with a short text summary. They include when the data was measured and its limitations, and recommendations carry a verdict with coded reasons.
@@ -107,9 +109,9 @@ Two resources are also available: `cumulo://methodology` (how answers are built)
 
 ## 🧭 How it works
 
-1. check_d measures every listed endpoint from the four regions and publishes the results in its [open API](https://endpoints-api.cumulo.com.es/v1/openapi.json).
+1. Check_d measures every listed endpoint from the four regions and publishes the results in its [open API](https://endpoints-api.cumulo.com.es/v1/openapi.json).
 2. The MCP server reads that API when your assistant calls a tool, with a cache of 60 seconds.
-3. The assistant gets the endpoint, the evidence and the limits of that evidence.
+3. The assistant gets the verdict, the evidence and the limits of that evidence.
 
 The [scoring method](https://endpoints-api.cumulo.com.es/v1/scoring) is public. Cumulo also operates some of the endpoints in the ranking. They are measured with the same rules as every other one.
 
@@ -117,6 +119,7 @@ The [scoring method](https://endpoints-api.cumulo.com.es/v1/scoring) is public. 
 
 ## ⚠️ Limitations
 
+- Verification here means agreement between independent observations. It is not a cryptographic proof.
 - An answer describes an endpoint at its last check. It does not certify the data you read from it afterwards. For high stakes, use `get_quorum_set` and compare several sources from your own network.
 - Different operators can share the same network provider. The answer warns when the observed network is the same.
 - A testnet can be reset and change its chain id. Until the server is updated, it then returns an error instead of an endpoint.
