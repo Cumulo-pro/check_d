@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Check_d: intelligent chain verification, by Cumulo" width="100%">
+<img src="assets/banner.png" alt="Check_d: intelligent endpoint and chain verification, by Cumulo" width="100%">
 
 ![Version](https://img.shields.io/badge/version-5.8-FFA500?labelColor=321A0C)
 ![Regions](https://img.shields.io/badge/regions-4-606C37?labelColor=321A0C)
@@ -11,7 +11,7 @@
 
 </div>
 
-**Intelligent chain verification.** Check_d checks blockchains from the outside: whether each chain is moving, whether its public infrastructure serves the same chain, and which sources deserve your trust. Every verdict comes with its evidence, measured from four regions with an open method.
+**Intelligent endpoint and chain verification.** Check_d verifies the public endpoints of each blockchain and, by comparing them, the chain behind them. It shows which endpoints work, how well and why they fail, whether they all serve the same chain, and which ones deserve your trust. Every verdict comes with its evidence, measured from four regions with an open method.
 
 People read it in the dashboards, software in the open API, and AI assistants through the MCP server. Check_d is built and operated by Cumulo.
 
@@ -19,14 +19,26 @@ People read it in the dashboards, software in the open API, and AI assistants th
 
 ## 🛡️ What Check_d verifies
 
+### Each endpoint
+
+The origin of Check_d and the base of everything else: real protocol requests to every listed endpoint, from four regions.
+
+| Question | How it is verified | Where to read it |
+|---|---|---|
+| Does it work, and how fast? | Status by majority of regions, and latency from each one | `status`, `latencyByRegion` and `methods` |
+| Is its data current? | Distance to the head of the chain | `lagBlocks` |
+| Why does it fail? | Cause of each failure, by region | `failure` |
+| Can it be trusted over time? | Days without incidents, downtime and last incident | `stability` and `availability` |
+| Which one should I use? | Score from 0 to 100, with profiles for each use | `best` and `rank` |
+
+### The chain behind them
+
 | Question | How it is verified | Where to read it |
 |---|---|---|
 | Is the chain moving? | Chain halts, detected when most of the endpoints that answer stop advancing | `halt` in `/{chain}/summary` |
 | Does everyone serve the same chain? | Chain id, and block hash at a common height against the majority, from each region | `network` and `integrity` of each endpoint |
 | Has a source ever diverged? | Log of confirmed changes in block hash or chain id, on RPC endpoints since November 2026 | `/{chain}/events?type=integrity` |
-| Is the data current? | Distance from each endpoint to the head of the chain | `lagBlocks` |
 | Is it the endpoint or the whole chain? | Incidents on RPC endpoints are marked when they start during a chain halt | `duringChainHalt` in `/{chain}/incidents` |
-| Can this source be trusted over time? | Days without incidents, downtime and the cause of the last failure | `stability` and `failure` |
 | Who can confirm an answer? | Sets of endpoints from different operators, and the network where each one is seen | `set` and `hosting` |
 
 An endpoint that serves a different block hash or chain id is disqualified, however fast it is.
@@ -503,7 +515,7 @@ Add one to your own README:
 
 ## 🤖 Use it from an AI assistant (MCP)
 
-The Check_d MCP server brings chain verification to assistants such as Claude or ChatGPT. They answer with live Check_d data: whether a chain is healthy, which RPC to use and why, and which operators can confirm a block. It is read-only and needs no key.
+The Check_d MCP server lets assistants such as Claude or ChatGPT answer with live Check_d data: which RPC to use and why, how the public RPCs of a chain compare, whether the chain is healthy, and which operators can confirm a block. It is read-only and needs no key.
 
 | | |
 |---|---|

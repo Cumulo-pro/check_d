@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="Check_d MCP: chain verification for AI assistants" width="100%">
+<img src="assets/banner.png" alt="Check_d MCP: endpoint and chain verification for AI assistants" width="100%">
 
 ![Version](https://img.shields.io/badge/version-0.8.0-FFA500?labelColor=321A0C)
 ![Transport](https://img.shields.io/badge/transport-Streamable_HTTP-606C37?labelColor=321A0C)
@@ -11,7 +11,7 @@
 
 </div>
 
-**Chain verification for AI assistants.** Your assistant can check whether a chain is healthy, which public RPC to rely on and which operators can confirm a block, and show the evidence behind each answer.
+**Endpoint and chain verification for AI assistants.** Ask which public RPC to use and get a measured answer, with the evidence behind it. Your assistant can also compare every RPC of a chain, check whether the chain is healthy and find operators to confirm a block.
 
 This is a hosted, read-only MCP server with live data from [Check_d](../README.md), which verifies public blockchain infrastructure from four regions: the United States, France, Spain and Asia-Pacific. It is free and needs no key, account or installation.
 
@@ -72,12 +72,12 @@ Any client that supports remote MCP servers connects with the same URL. The [con
 
 ## 💬 Try it
 
-- "Is Celestia healthy right now?"
-- "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 - "Which Celestia RPC should I use?"
 - "Give me an XRPL EVM RPC for MetaMask."
 - "Why is the first Cosmos Hub RPC ranked first?"
+- "Is Gnoland healthy right now?"
 - "Which Celestia testnet RPC should I use?"
+- "Give me three Cosmos Hub RPCs from different operators to cross-check a block."
 
 Text returned by `get_best_endpoint` for Celestia on 28 December 2026 (live data, so your answer will differ):
 
@@ -94,11 +94,11 @@ Cumulo certifies the source at its last check, not the data read from it afterwa
 
 | Tool | Answers |
 |---|---|
-| `get_chain_health` | Is the public RPC layer of this chain healthy? |
-| `get_quorum_set` | Which RPCs from different operators can I use to cross-check data, and how? |
 | `get_best_endpoint` | Which RPC should I use now, and what are the alternatives? |
 | `get_rpc_ranking` | How do the public RPCs of a chain compare? |
 | `explain_ranking` | Why does an endpoint have that score or position? |
+| `get_chain_health` | Is the public RPC layer of this chain healthy? |
+| `get_quorum_set` | Which RPCs from different operators can I use to cross-check data, and how? |
 | `list_chains` | Which chains and interfaces are covered? |
 
 All six are marked read-only. Answers come as structured data with a short text summary. They include when the data was measured and its limitations, and recommendations carry a verdict with coded reasons.
